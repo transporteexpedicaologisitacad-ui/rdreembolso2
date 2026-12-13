@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2c5c">
+<title>Meus Reembolsos — Disdal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --side:#0a1a30; --side-hi:#13294b; --rail:#0a2c5c; --navy:#0a2c5c;
+  --bg:#eef1f6; --card:#fff; --line:#e3e8f0; --soft:#f6f8fb;
+  --ink:#1b2437; --muted:#6b7488;
+  --blue:#3b82f6; --indigo:#2563eb; --orange:#f97316; --green:#22c55e;
+  --amber:#f59e0b; --red:#ef4444; --purple:#8b5cf6;
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px}
+button{font-family:inherit}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ───────── LOGIN ───────── */
+#ls{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(900px 500px at 15% -10%,#1b4080 0,transparent 60%),linear-gradient(160deg,#0a1a30,#0a2c5c)}
+.lcard{background:#fff;border-radius:18px;padding:34px 28px 26px;width:100%;max-width:400px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.llogo{width:64px;height:64px;border-radius:16px;background:var(--amber);color:var(--navy);display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 8px 20px rgba(245,158,11,.4)}
+.llogo .i{width:34px;height:34px}
+.ltitle{text-align:center;font-size:22px;font-weight:800;color:var(--navy)}
+.lsub{text-align:center;color:var(--muted);font-size:12.5px;margin:2px 0 22px}
+.lf{margin-bottom:12px}
+.lf label{display:block;font-size:10px;font-weight:700;letter-spacing:.9px;color:var(--muted);margin-bottom:5px}
+.linput{width:100%;border:1.5px solid var(--line);background:var(--soft);border-radius:11px;padding:13px 14px;font-size:16px;color:var(--ink);outline:none;font-family:inherit}
+.linput.cod{font-size:22px;font-weight:700;letter-spacing:4px;text-align:center;color:var(--navy)}
+.linput:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.lbtn{width:100%;margin-top:6px;border:none;border-radius:11px;padding:14px;font-size:16px;font-weight:800;letter-spacing:1px;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 8px 20px rgba(37,99,235,.35)}
+.lbtn:disabled{opacity:.6;cursor:wait}
+.lerr{min-height:20px;text-align:center;color:var(--red);font-size:12.5px;font-weight:600;margin-top:12px}
+.lhint{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7}
+.lhint b{color:var(--navy)}
+
+/* ───────── ESTRUTURA ───────── */
+.app{display:flex;min-height:100vh}
+.side{width:196px;flex:none;background:var(--side);color:#c9d3e6;display:none;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto}
+.rail{width:58px;flex:none;background:var(--rail);display:none;flex-direction:column;align-items:center;gap:10px;padding:12px 0;position:sticky;top:0;height:100vh}
+@media(min-width:761px){.rail{display:flex}}
+@media(min-width:1100px){.side{display:flex}}
+.main{flex:1;min-width:0;padding:18px 22px 40px}
+
+.brand{display:flex;align-items:center;gap:10px;padding:16px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.brand .tile{width:36px;height:36px;border-radius:10px;background:var(--amber);color:var(--navy);display:grid;place-items:center;flex:none}
+.brand b{display:block;color:#fff;font-size:13.5px;line-height:1.15}
+.brand small{font-size:10.5px;color:#8ea0c0}
+.sec{font-size:9.5px;letter-spacing:1.2px;font-weight:700;color:#7185a8;padding:16px 16px 6px}
+.nav{display:flex;align-items:center;gap:10px;width:calc(100% - 16px);margin:2px 8px;padding:9px 12px;border:none;border-radius:8px;background:none;color:#c9d3e6;font-size:12.5px;font-weight:500;text-align:left;cursor:pointer}
+.nav .i{width:16px;height:16px}
+.nav:hover{background:rgba(255,255,255,.06)}
+.nav.on{background:var(--side-hi);color:#fff;box-shadow:inset 3px 0 0 var(--blue)}
+.sbuser{margin-top:auto;padding:14px;border-top:1px solid rgba(255,255,255,.07)}
+.sbuser .n{color:#fff;font-size:12px;font-weight:700;line-height:1.25;word-break:break-word}
+.sbuser .c{font-size:11px;color:#8ea0c0;margin-top:2px}
+.sbuser .c b{color:#fff}
+.chip{display:inline-block;margin-top:6px;background:#1c3a6b;color:#8fb6ff;font-size:9.5px;font-weight:700;letter-spacing:.7px;padding:2px 8px;border-radius:6px}
+
+.rlogo{width:38px;height:38px;border-radius:10px;background:var(--amber);color:var(--navy);display:grid;place-items:center;margin-bottom:6px}
+.rb{width:38px;height:38px;border:none;border-radius:10px;background:#fff;color:var(--rail);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.rb:hover{transform:translateY(-1px)}
+.rb.on{box-shadow:0 0 0 3px rgba(96,165,250,.8)}
+.rb.bt{margin-top:auto;background:rgba(255,255,255,.14);color:#fff}
+
+/* topo mobile + menu inferior */
+.mh,.bnav{display:none}
+.mh{position:sticky;top:0;z-index:40;background:var(--navy);color:#fff;align-items:center;gap:10px;padding:10px 14px;margin:-12px -12px 12px}
+.mh .tile{width:34px;height:34px;border-radius:9px;background:var(--amber);color:var(--navy);display:grid;place-items:center;flex:none}
+.mh .t{flex:1;min-width:0}
+.mh .t b{display:block;font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh .t small{font-size:10.5px;color:#9db3d8}
+.mh button{background:rgba(255,255,255,.14);border:none;color:#fff;width:36px;height:36px;border-radius:9px;display:grid;place-items:center}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -4px 16px rgba(16,24,40,.06)}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--muted);font-size:10.5px;font-weight:600;padding:6px 4px}
+.bnav button.on{color:var(--indigo)}
+.bnav button.fab .i{background:var(--indigo);color:#fff;width:36px;height:36px;padding:8px;border-radius:50%;margin-top:-18px;box-shadow:0 6px 14px rgba(37,99,235,.4)}
+
+/* cabeçalho da página */
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head h1{font-size:22px;font-weight:800;color:#111827;line-height:1.2}
+.head p{font-size:12px;color:#4b5563;margin-top:2px}
+.hact{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.upd{font-size:11px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer}
+.btn .i{width:15px;height:15px}
+.btn:hover{border-color:#b9c4d8}
+.btn.pri{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.btn.pri:hover{background:#1d4ed8}
+.protochip{background:var(--amber);color:#3b2400;font-weight:800;font-size:12.5px;letter-spacing:.5px;padding:7px 14px;border-radius:20px}
+
+/* ───────── KPIs ───────── */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border-radius:12px;border-top:3px solid var(--c);padding:11px 13px 12px;box-shadow:0 1px 3px rgba(16,24,40,.07)}
+.kh{display:flex;align-items:center;gap:9px}
+.ktile{width:34px;height:34px;border-radius:9px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+.ktile .i{width:17px;height:17px}
+.kl{font-size:11px;font-weight:700;line-height:1.15;color:#1f2937}
+.kv{font-size:21px;font-weight:800;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111827}
+.ks{font-size:10px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1199px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kv{font-size:18px}}
+
+/* ───────── PAINÉIS ───────── */
+.panel{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(16,24,40,.07);padding:14px 16px}
+.ptitle{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:#111827;margin-bottom:10px}
+.ptitle .tl{width:26px;height:26px;border-radius:7px;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none}
+.ptitle .tl .i{width:14px;height:14px}
+.ptitle .sp{flex:1}
+.ptitle small{font-size:11px;font-weight:500;color:var(--muted)}
+.mid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;margin-bottom:12px;align-items:start}
+.alerts{grid-column:1/-1}
+.alist{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+@media(min-width:1700px){
+  .mid{grid-template-columns:220px minmax(0,1fr) 270px}
+  .alerts{grid-column:auto}
+  .alist{grid-template-columns:1fr}
+}
+@media(max-width:1000px){.mid{grid-template-columns:1fr}}
+
+/* filtros */
+.ftog{display:none;width:100%;align-items:center;gap:8px;background:none;border:none;font-size:14.5px;font-weight:700;color:#111827;cursor:pointer;padding:0}
+.ftog .sp{flex:1}
+.fhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.fhead .ft{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700}
+.fclr{background:none;border:none;color:#e0716a;font-size:12px;font-weight:600;cursor:pointer}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:11px;font-weight:700;color:#374151;margin-bottom:4px}
+.fg input,.fg select{width:100%;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--ink);outline:none;font-family:inherit}
+.fg input:focus,.fg select:focus{border-color:var(--blue)}
+@media(max-width:1000px){
+  .ftog{display:flex}.fhead{display:none}.fbody{display:none;margin-top:12px}
+  .filt.open .fbody{display:block}.filt.open .fhead{display:flex}
+}
+@media(max-width:1000px) and (min-width:561px){.filt.open .fbody{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}}
+
+/* tabela */
+.tbox{overflow:auto;max-height:430px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{position:sticky;top:0;z-index:1;background:#f8fafc;text-align:left;font-size:10.5px;font-weight:700;color:#4b5563;padding:9px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #eef1f6;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f5f9ff}
+.t-proto{font-weight:700;color:var(--navy)}
+.t-mut{color:var(--muted)}
+.t-r{text-align:right}
+.t-val{font-weight:800}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700}
+.badge.Pendente{background:#fef3c7;color:#92400e}
+.badge.Aprovado{background:#dcfce7;color:#166534}
+.badge.Pago{background:#dbeafe;color:#1e40af}
+.badge.Recusado{background:#fee2e2;color:#991b1b}
+.lnk{display:inline-flex;align-items:center;gap:5px;color:var(--indigo);font-weight:700;font-size:12px;text-decoration:none}
+.lnk .i{width:14px;height:14px}
+.tstate{text-align:center;padding:36px 16px;color:var(--muted);font-size:13px}
+.tstate .ico{font-size:34px;margin-bottom:8px}
+.spin{width:34px;height:34px;border:3px solid #dbe3f0;border-top-color:var(--indigo);border-radius:50%;margin:0 auto 12px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* avisos */
+.al{border-radius:9px;padding:9px 11px;border-left:3px solid var(--c);background:var(--b)}
+.al .h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--c)}
+.al .h .i{width:13px;height:13px}
+.al .h .w{margin-left:auto;font-size:10px;font-weight:500;color:var(--muted)}
+.al small{display:block;font-size:11px;color:#4b5563;margin-top:3px}
+
+/* gráficos */
+.bot{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.75fr);gap:12px}
+.ct{text-align:center;font-size:15px;font-weight:700;color:#111827;margin-bottom:6px}
+.chart svg{width:100%;height:auto;display:block}
+.empty-c{color:var(--muted);text-align:center;padding:50px 0;font-size:12.5px}
+.donut{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.donut svg{width:170px;height:170px}
+.leg{font-size:12px;display:grid;gap:7px}
+.leg b{font-weight:700;display:block;margin-bottom:2px}
+.leg div{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.leg i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.stats{display:grid;gap:10px;align-content:start}
+.stat{display:flex;align-items:center;gap:12px;border-radius:11px;padding:12px 14px;background:var(--b);border:1px solid var(--bd)}
+.stat .si{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+.stat .si .i{width:17px;height:17px}
+.stat small{display:block;font-size:10.5px;font-weight:700;color:#374151}
+.stat .sv{font-size:23px;font-weight:800;color:var(--c);line-height:1.15}
+.stat .sv.sm{font-size:15px}
+.stat em{font-style:normal;font-size:10px;color:var(--muted)}
+@media(max-width:1199px){.bot{grid-template-columns:1fr 1fr}.stats{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.bot{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+
+/* ───────── MODAL ───────── */
+.overlay{position:fixed;inset:0;background:rgba(10,26,48,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:560px;max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.mhd{background:var(--navy);color:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0}
+.mhd b{font-size:15px}
+.mhd button{background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.mbody{padding:16px 18px 20px}
+.msec{margin-bottom:16px}
+.msec-t{font-size:10.5px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.mrow{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #eef1f6;font-size:13px}
+.mrow span:first-child{color:var(--muted);flex:none}
+.mrow span:last-child{font-weight:600;text-align:right;word-break:break-word}
+.mtable{width:100%;font-size:12px}
+.mtable th{position:static;font-size:10px}
+.mtable td{white-space:normal}
+.stinfo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stinfo p{font-size:13px;color:#374151;flex:1;min-width:180px}
+.rbig{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--indigo);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:11px;border-radius:10px}
+
+/* ───────── NOVA SOLICITAÇÃO ───────── */
+.ng{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}
+.colm,.cols{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(min-width:1100px){.sum{order:-1}}
+@media(max-width:1099px){.ng{grid-template-columns:1fr}}
+.nr-f{margin-bottom:11px}
+.nr-f:last-child{margin-bottom:0}
+.nr-f label{display:block;font-size:10.5px;font-weight:700;color:#4b5563;letter-spacing:.3px;margin-bottom:5px}
+.nr-f label .rq{color:var(--red)}
+.nr-f input,.nr-f select,.nr-f textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 12px;font-size:14px;color:var(--ink);outline:none;font-family:inherit;-webkit-appearance:none;appearance:none}
+.nr-f input:focus,.nr-f select:focus,.nr-f textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.nr-f input[readonly]{background:var(--soft);color:#4b5563}
+.nr-f textarea{min-height:84px;resize:vertical}
+.nr-f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7488' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.nr-r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nr-meta{font-size:12px;color:var(--muted);margin-top:10px}
+.nr-meta b{color:var(--navy)}
+.nr-mstat{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted)}
+.nr-alert{display:none;margin-top:12px;background:#fef2f2;border-left:3px solid var(--red);color:#991b1b;padding:10px 12px;border-radius:8px;font-size:12.5px;font-weight:600}
+.nr-alert button{background:none;border:none;color:var(--indigo);font-weight:700;text-decoration:underline;cursor:pointer;font-size:12.5px;padding:0 0 0 6px}
+
+.nr-exp{border:1px solid var(--line);border-radius:11px;margin-bottom:10px;overflow:hidden;background:#fff}
+.nr-exp.ok{border-color:#86efac}
+.nr-exp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;background:var(--soft);cursor:pointer;user-select:none}
+.nr-exp-l{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--navy)}
+.nr-exp-n{width:22px;height:22px;border-radius:50%;background:var(--amber);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.nr-exp-r{display:flex;align-items:center;gap:8px;min-width:0}
+.nr-exp-sum{font-size:11px;color:var(--muted);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nr-exp-ch{color:var(--muted);transition:transform .2s}
+.nr-exp.closed .nr-exp-ch{transform:rotate(-90deg)}
+.nr-exp-b{padding:13px}
+.nr-exp.closed .nr-exp-b{display:none}
+.nr-rm{background:#fff;border:1px solid #fca5a5;color:var(--red);border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer;margin-top:4px}
+.nr-rm:hover{background:var(--red);color:#fff}
+.nr-add{width:100%;border:1.5px dashed #b9c4d8;background:#f8fafc;border-radius:10px;padding:12px;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;margin-top:2px}
+.nr-add:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo);background:#f1f6ff}
+.nr-add:disabled{opacity:.45;cursor:not-allowed}
+
+/* recibos */
+.rbar{display:flex;gap:10px;flex-wrap:wrap}
+.rbtn2{flex:1;min-width:150px;display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 12px;border-radius:10px;border:1.5px dashed #b9c4d8;background:#f8fafc;color:var(--navy);font-weight:700;font-size:13px;cursor:pointer}
+.rbtn2.camb{background:var(--indigo);border:1.5px solid var(--indigo);color:#fff}
+.rbtn2:disabled{opacity:.45;cursor:not-allowed}
+.rhint{font-size:11.5px;color:var(--muted);margin-top:9px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-top:12px}
+.th{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:#111}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:5px;right:5px;width:26px;height:26px;border:none;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;display:grid;place-items:center;cursor:pointer}
+.th button .i{width:13px;height:13px}
+.th span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:10px;text-align:center;padding:3px}
+
+/* resumo + assinatura */
+.sumline{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#4b5563;padding:5px 0}
+.sumline b{color:var(--ink)}
+.bigtotal{background:var(--navy);border-radius:11px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px}
+.bigtotal span{font-size:11px;font-weight:700;color:#9db3d8;letter-spacing:.8px}
+.bigtotal strong{font-size:24px;font-weight:800;color:#fcd34d}
+.nr-sig-hint{font-size:12px;color:var(--muted);margin-bottom:7px}
+.nr-sig{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.nr-sig canvas{display:block;width:100%;height:130px;touch-action:none;cursor:crosshair}
+.nr-sig-clr{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;margin-top:8px}
+.nr-submit{width:100%;border:none;border-radius:11px;padding:15px;font-size:15px;font-weight:800;letter-spacing:.5px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 8px 20px rgba(34,197,94,.3)}
+.nr-submit:disabled{opacity:.5;cursor:not-allowed}
+.nr-foot{text-align:center;font-size:11px;color:var(--muted);margin-top:8px}
+
+/* câmera (computador) */
+.cam{position:fixed;inset:0;z-index:400;background:#000;display:none;flex-direction:column}
+.cam.show{display:flex}
+.cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.cam-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:#0a1a30;color:#fff}
+.cam-bar .btn{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}
+.shutter{width:64px;height:64px;border-radius:50%;border:4px solid #fff;background:var(--indigo);cursor:pointer}
+.shutter:active{transform:scale(.94)}
+
+/* overlay de envio + toast */
+.nr-ov{position:fixed;inset:0;background:rgba(238,241,246,.94);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+.nr-ov.show{display:flex}
+.nr-ov p{color:var(--navy);font-size:15px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:500;background:#111827;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#15803d}
+.toast.err{background:#b91c1c}
+
+/* ───────── MOBILE ───────── */
+@media(max-width:760px){
+  .main{padding:12px 12px 96px}
+  .mh,.bnav{display:flex}
+  .head h1{font-size:19px}
+  .hact .upd{display:none}
+  .panel{padding:13px 13px}
+  .toast{bottom:84px}
+  .nr-f input,.nr-f select,.nr-f textarea,.fg input,.fg select{font-size:16px}
+  .tbox{max-height:none;overflow:visible}
+  #tbl,#tbl thead,#tbl tbody,#tbl tr,#tbl td{display:block}
+  #tbl thead{display:none}
+  #tbl tbody tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 12px;background:#fff}
+  #tbl td{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:6px 0;border:none;white-space:normal;text-align:right}
+  #tbl td::before{content:attr(data-l);color:var(--muted);font-size:11px;font-weight:600;text-align:left;flex:none}
+  #tbl td[data-l="NF"],#tbl td[data-l="Carga"],#tbl td[data-l="Total"]{display:none}
+  .t-proto{font-size:13px}
+}
+@media(max-width:420px){.nr-r2{gap:8px}.hact .btn span{display:none}}
+
+/* recibos: botão na tabela + galeria */
+button.lnk{background:none;border:none;cursor:pointer;padding:0;font-family:inherit}
+button.rbig{border:none;cursor:pointer;font-family:inherit}
+.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.galitem{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f1f5f9;aspect-ratio:3/4;color:var(--muted);font-size:12px;text-decoration:none}
+.galitem img{width:100%;height:100%;object-fit:cover;display:block}
+.galitem em{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-style:normal;text-align:center;padding:3px}
+
+.lback{display:block;text-align:center;margin-top:14px;font-size:12.5px;font-weight:600;color:#6b7488;text-decoration:none}
+.lback:hover{color:#2563eb}
+</style>
+</head>
+<body>
+<!-- Ícones (sprite) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+<symbol id="i-dollar" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+</defs></svg>
+
+<!-- ═════════════ LOGIN ═════════════ -->
+<div id="ls">
+  <div class="lcard">
+    <div class="llogo"><svg class="i"><use href="#i-truck"/></svg></div>
+    <div class="ltitle">Meus Reembolsos</div>
+    <div class="lsub">Disdal – Portal do Motorista</div>
+    <div class="lf"><label for="lcod">SEU CÓDIGO DE MOTORISTA</label>
+      <input class="linput cod" id="lcod" type="text" inputmode="numeric" placeholder="ex: 223" autocomplete="username"
+             onkeydown="if(event.key==='Enter')document.getElementById('lpass').focus()"></div>
+    <div class="lf"><label for="lpass">SENHA DE ACESSO</label>
+      <input class="linput" id="lpass" type="password" placeholder="Sua senha" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="lbtn" id="lbtn" onclick="doLogin()">ENTRAR</button>
+    <div class="lerr" id="lerr"></div>
+    <div class="lhint">Sua senha é <b>DIS</b> + os <b>4 últimos dígitos</b> do seu código.<br>Exemplo: código <b>888952</b> → senha <b>DIS8952</b></div>
+    <a class="lback" href="/">← Voltar ao início</a>
+  </div>
+</div>
+
+<!-- ═════════════ APP ═════════════ -->
+<div id="app" class="app" style="display:none;">
+
+  <!-- Menu lateral (desktop largo) -->
+  <aside class="side">
+    <div class="brand">
+      <div class="tile"><svg class="i"><use href="#i-truck"/></svg></div>
+      <div><b>Meus Reembolsos</b><small>Portal do Motorista</small></div>
+    </div>
+    <div class="sec">REEMBOLSOS</div>
+    <button class="nav on" data-tab="lista" onclick="showTab('lista')"><svg class="i"><use href="#i-list"/></svg>Minhas Prestações</button>
+    <button class="nav" data-tab="nova" onclick="showTab('nova')"><svg class="i"><use href="#i-plus"/></svg>Nova Solicitação</button>
+    <div class="sec">CONTA</div>
+    <button class="nav" onclick="carregarDados()"><svg class="i"><use href="#i-refresh"/></svg>Atualizar dados</button>
+    <button class="nav" onclick="exportCSV()"><svg class="i"><use href="#i-download"/></svg>Exportar CSV</button>
+    <button class="nav" onclick="doLogout()"><svg class="i"><use href="#i-logout"/></svg>Sair</button>
+    <div class="sbuser">
+      <div class="n" id="sb-nome">—</div>
+      <div class="c">Código <b id="sb-cod">—</b></div>
+      <span class="chip" id="sb-tipo">MOTORISTA</span>
+    </div>
+  </aside>
+
+  <!-- Trilho de ícones -->
+  <nav class="rail">
+    <div class="rlogo"><svg class="i"><use href="#i-truck"/></svg></div>
+    <button class="rb on" data-tab="lista" title="Minhas prestações" onclick="showTab('lista')"><svg class="i"><use href="#i-home"/></svg></button>
+    <button class="rb" data-tab="nova" title="Nova solicitação" onclick="showTab('nova')"><svg class="i"><use href="#i-plus"/></svg></button>
+    <button class="rb" title="Atualizar dados" onclick="carregarDados()"><svg class="i"><use href="#i-refresh"/></svg></button>
+    <button class="rb" title="Exportar CSV" onclick="exportCSV()"><svg class="i"><use href="#i-download"/></svg></button>
+    <button class="rb bt" title="Sair" onclick="doLogout()"><svg class="i"><use href="#i-logout"/></svg></button>
+  </nav>
+
+  <div class="main">
+    <!-- Topo (celular) -->
+    <div class="mh">
+      <div class="tile"><svg class="i"><use href="#i-truck"/></svg></div>
+      <div class="t"><b id="mh-nome">—</b><small>Código <span id="mh-cod">—</span></small></div>
+      <button onclick="doLogout()" aria-label="Sair"><svg class="i"><use href="#i-logout"/></svg></button>
+    </div>
+
+    <div class="head">
+      <div>
+        <h1 id="h-title">Meus Reembolsos</h1>
+        <p id="h-sub">Acompanhamento das suas prestações de contas</p>
+      </div>
+      <div class="hact" id="hact-lista">
+        <span class="upd" id="last-upd"></span>
+        <button class="btn" onclick="carregarDados()"><svg class="i"><use href="#i-refresh"/></svg><span>Atualizar</span></button>
+        <button class="btn" onclick="exportCSV()"><svg class="i"><use href="#i-download"/></svg><span>Exportar CSV</span></button>
+        <button class="btn pri" onclick="showTab('nova')"><svg class="i"><use href="#i-plus"/></svg><span>Nova solicitação</span></button>
+      </div>
+      <div class="hact" id="hact-nova" style="display:none;">
+        <span class="protochip" id="nr-proto">gerando...</span>
+        <button class="btn" onclick="showTab('lista')"><svg class="i"><use href="#i-back"/></svg><span>Voltar</span></button>
+      </div>
+    </div>
+
+    <!-- ═════════ ABA: MINHAS PRESTAÇÕES ═════════ -->
+    <section id="tab-lista">
+      <div class="kpis">
+        <div class="kpi" style="--c:#3b82f6"><div class="kh"><div class="ktile"><svg class="i"><use href="#i-dollar"/></svg></div><div class="kl">Total Solicitado</div></div><div class="kv" id="kpi-total">R$ 0,00</div><div class="ks" id="kpi-total-s">0 despesas</div></div>
+        <div class="kpi" style="--c:#2563eb"><div class="kh"><div class="ktile"><svg class="i"><use href="#i-file"/></svg></div><div class="kl">Formulários</div></div><div class="kv" id="kpi-protos">0</div><div class="ks">enviados</div></div>
+        <div class="kpi" style="--c:#22c55e"><div class="kh"><div class="ktile"><svg class="i"><use href="#i-check"/></svg></div><div class="kl">Aprovados / Pagos</div></div><div class="kv" id="kpi-apr">0</div><div class="ks" id="kpi-apr-s">R$ 0,00</div></div>
+        <div class="kpi" style="--c:#f59e0b"><div class="kh"><div class="ktile"><svg class="i"><use href="#i-clock"/></svg></div><div class="kl">Pendentes</div></div><div class="kv" id="kpi-pend">0</div><div class="ks" id="kpi-pend-s">R$ 0,00</div></div>
+        <div class="kpi" style="--c:#ef4444"><div class="kh"><div class="ktile"><svg class="i"><use href="#i-x"/></svg></div><div class="kl">Recusados</div></div><div class="kv" id="kpi-rec">0</div><div class="ks" id="kpi-rec-s">R$ 0,00</div></div>
+        <div class="kpi" style="--c:#8b5cf6"><div class="kh"><div class="ktile"><svg class="i"><use href="#i-camera"/></svg></div><div class="kl">Com recibo digital</div></div><div class="kv" id="kpi-rcb">0</div><div class="ks" id="kpi-rcb-s">de 0 formulários</div></div>
+      </div>
+
+      <div class="mid">
+        <aside class="panel filt" id="filt">
+          <button class="ftog" onclick="document.getElementById('filt').classList.toggle('open')">
+            <svg class="i"><use href="#i-filter"/></svg>Filtros<span class="sp"></span><svg class="i"><use href="#i-chev"/></svg>
+          </button>
+          <div class="fhead"><div class="ft"><svg class="i"><use href="#i-filter"/></svg>Filtros</div><button class="fclr" onclick="limparFiltros()">Limpar</button></div>
+          <div class="fbody">
+            <div class="fg"><label>Protocolo</label><input type="text" id="f-proto" placeholder="ex: ABC123" oninput="filtrar()"></div>
+            <div class="fg"><label>Data inicial</label><input type="date" id="f-ini" onchange="filtrar()"></div>
+            <div class="fg"><label>Data final</label><input type="date" id="f-fim" onchange="filtrar()"></div>
+            <div class="fg"><label>Tipo de despesa</label>
+              <select id="f-tipo" onchange="filtrar()"><option value="">Todos</option><option>Descarga</option><option>Mercadoria</option><option>Strech</option><option>Boletos</option></select></div>
+            <div class="fg"><label>Status</label>
+              <select id="f-status" onchange="filtrar()"><option value="">Todos</option><option>Pendente</option><option>Aprovado</option><option>Pago</option><option>Recusado</option></select></div>
+          </div>
+        </aside>
+
+        <div class="panel">
+          <div class="ptitle"><span>Visualização e Análise das Prestações</span><span class="sp"></span><small id="res-info"></small></div>
+          <div class="tbox">
+            <div class="tstate" id="tstate"></div>
+            <table id="tbl" style="display:none;">
+              <thead><tr><th>Protocolo</th><th>Data</th><th>Despesa</th><th>NF</th><th>Carga</th><th>Cliente</th><th class="t-r">Valor</th><th class="t-r">Total</th><th>Status</th><th>Recibos</th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="panel alerts">
+          <div class="ptitle"><span class="tl" style="background:#f59e0b"><svg class="i"><use href="#i-bell"/></svg></span><span>Avisos</span><span class="sp"></span><small>Resumo</small></div>
+          <div class="alist" id="alist"></div>
+        </aside>
+      </div>
+
+      <div class="bot">
+        <div class="panel chart"><div class="ct">Despesas por Tipo</div><div id="c-bar"></div></div>
+        <div class="panel chart"><div class="ct">Status dos Reembolsos</div><div id="c-donut"></div></div>
+        <div class="stats" id="stats"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ ABA: NOVA SOLICITAÇÃO ═════════ -->
+    <section id="tab-nova" style="display:none;">
+      <div class="ng">
+        <div class="colm">
+
+          <div class="panel">
+            <div class="ptitle"><span class="tl"><svg class="i"><use href="#i-user"/></svg></span><span>Dados do Motorista</span><span class="nr-mstat" id="nr-mstat"></span></div>
+            <div class="nr-f"><label>Nome completo</label><input type="text" id="nr-nome" placeholder="Carregando seus dados..." readonly></div>
+            <div class="nr-r2">
+              <div class="nr-f"><label>CPF / CNPJ</label><input type="text" id="nr-cpf" placeholder="—" readonly></div>
+              <div class="nr-f"><label>Tipo</label><input type="text" id="nr-tipo" placeholder="—" readonly></div>
+            </div>
+            <div class="nr-r2">
+              <div class="nr-f"><label>Código</label><input type="text" id="nr-cod" placeholder="—" readonly></div>
+              <div class="nr-f"><label>Data <span class="rq">*</span></label><input type="date" id="nr-data"></div>
+            </div>
+            <div class="nr-meta" id="nr-meta"></div>
+            <div class="nr-alert" id="nr-alert"></div>
+          </div>
+
+          <div class="panel">
+            <div class="ptitle"><span class="tl"><svg class="i"><use href="#i-file"/></svg></span><span>Despesas</span></div>
+            <div id="nr-expl"></div>
+            <button class="nr-add" id="nr-add" onclick="nrAddExp()">+ ADICIONAR DESPESA</button>
+          </div>
+
+          <div class="panel">
+            <div class="ptitle"><span class="tl"><svg class="i"><use href="#i-camera"/></svg></span><span>Recibos</span><span class="sp"></span><small id="nr-fotos-n">0 foto(s)</small></div>
+            <div class="rbar">
+              <button class="rbtn2 camb" id="nr-bcam" onclick="nrAbrirCamera()"><svg class="i"><use href="#i-camera"/></svg>Abrir câmera</button>
+              <button class="rbtn2" id="nr-bimg" onclick="document.getElementById('nr-file').click()"><svg class="i"><use href="#i-image"/></svg>Adicionar imagem</button>
+            </div>
+            <div class="thumbs" id="nr-thumbs"></div>
+            <p class="rhint">Fotografe ou anexe os recibos e notas. As imagens ficam salvas no sistema, junto da sua solicitação.</p>
+            <input type="file" id="nr-file" accept="image/*" multiple hidden>
+            <input type="file" id="nr-cam" accept="image/*" capture="environment" hidden>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div class="panel sum">
+            <div class="ptitle"><span class="tl"><svg class="i"><use href="#i-bars"/></svg></span><span>Resumo</span></div>
+            <div class="sumline"><span>Despesas</span><b id="nr-sum-n">0</b></div>
+            <div class="sumline"><span>Recibos anexados</span><b id="nr-sum-f">0</b></div>
+            <div class="bigtotal"><span>TOTAL GERAL</span><strong id="nr-total">R$ 0,00</strong></div>
+            <button class="nr-submit" id="nr-btn" onclick="nrEnviar()"><svg class="i"><use href="#i-send"/></svg>Enviar solicitação</button>
+            <p class="nr-foot">PDF gerado · Solicitação registrada · E-mail automático</p>
+          </div>
+          <div class="panel">
+            <div class="ptitle"><span class="tl"><svg class="i"><use href="#i-list"/></svg></span><span>Observações</span></div>
+            <div class="nr-f"><textarea id="nr-obs" placeholder="Informações adicionais..."></textarea></div>
+          </div>
+          <div class="panel">
+            <div class="ptitle"><span class="tl"><svg class="i"><use href="#i-pen"/></svg></span><span>Assinatura</span></div>
+            <p class="nr-sig-hint">Assine com o dedo (ou mouse) abaixo:</p>
+            <div class="nr-sig"><canvas id="nr-sig" height="130"></canvas></div>
+            <button class="nr-sig-clr" onclick="nrLimparAssinatura()">Limpar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Menu inferior (celular) -->
+  <nav class="bnav">
+    <button class="on" data-tab="lista" onclick="showTab('lista')"><svg class="i"><use href="#i-list"/></svg>Prestações</button>
+    <button class="fab" data-tab="nova" onclick="showTab('nova')"><svg class="i"><use href="#i-plus"/></svg>Nova</button>
+    <button onclick="carregarDados()"><svg class="i"><use href="#i-refresh"/></svg>Atualizar</button>
+  </nav>
+</div>
+
+<!-- Detalhe -->
+<div class="overlay" id="overlay" onclick="fecharModal(event)">
+  <div class="modal">
+    <div class="mhd"><b id="modal-title">Detalhe</b><button onclick="fecharModalDireto()" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="mbody" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Galeria de recibos -->
+<div class="overlay" id="gal" onclick="if(event.target===this)fecharGaleria()">
+  <div class="modal" style="max-width:780px">
+    <div class="mhd"><b id="gal-title">Recibos</b><button onclick="fecharGaleria()" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="mbody"><div class="galgrid" id="gal-grid"></div><p class="rhint" style="margin-top:12px">Toque numa imagem para abrir em tamanho grande.</p></div>
+  </div>
+</div>
+
+<!-- Câmera no computador -->
+<div class="cam" id="cam">
+  <video id="cam-v" autoplay playsinline muted></video>
+  <div class="cam-bar">
+    <button class="btn" onclick="nrCamFechar()">Concluir</button>
+    <button class="shutter" onclick="nrCamFoto()" aria-label="Tirar foto"></button>
+    <span id="cam-n">0 foto(s)</span>
+  </div>
+</div>
+
+<div class="nr-ov" id="nr-ov"><div class="spin"></div><p id="nr-ovm">Enviando...</p></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// CONFIGURAÇÃO
+// ══════════════════════════════════════════════════════════════
+// API do servidor (funções em /api, ligadas ao banco Neon). Vazio = mesmo endereço do site.
+// Se a API estiver em outro endereço, coloque aqui, ex.: 'https://meu-projeto.vercel.app'
+const API = '';
+
+const RD_CFG = {
+  emailTo:       'transporteexpedicaologisitacad@gmail.com',
+  ejsKey:        'G2Y__np52RRBniOY1',
+  ejsSvc:        'service_y4p9nlf',
+  ejsTpl:        'template_8eldxkm',
+  emailApp:      'roberson.rodrigues@disdal.com.br',
+  abrirAppEmail: true,                            // true = após enviar, abre o e-mail para anexar o PDF
+};
+try { emailjs.init(RD_CFG.ejsKey); } catch (e) {}
+
+// ══════════════════════════════════════════════════════════════
+// ESTADO + HELPERS
+// ══════════════════════════════════════════════════════════════
+let allData = [], filtrado = [], motLogado = null;
+
+const $ = id => document.getElementById(id);
+const nrEl = $;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const nrEsc = esc;
+const safeUrl = u => /^https:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
+const ico = (n, c) => '<svg class="i' + (c ? ' ' + c : '') + '"><use href="#i-' + n + '"/></svg>';
+const nrSleep = ms => new Promise(r => setTimeout(r, ms));
+// data de hoje no fuso do aparelho (toISOString usaria UTC e viraria "amanhã" após 21h no Brasil)
+const nrHoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+
+function fmtDate(s) {
+  if (!s || s === '-') return '—';
+  const iso = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/);       // data pura vinda do banco (sem fuso)
+  if (iso) return iso[3] + '/' + iso[2] + '/' + iso[1];
+  try {
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', timeZone:'America/Sao_Paulo' });
+  } catch (e) {}
+  return s;
+}
+function fmtMoney(v) {
+  return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+let tT;
+function toast(m, t) {
+  const el = $('toast');
+  el.textContent = m; el.className = 'toast ' + (t || '') + ' show';
+  clearTimeout(tT); tT = setTimeout(() => el.classList.remove('show'), 4200);
+}
+
+// Chamada à API (envia o token da sessão). Erros viram Error com .status e .motivo
+async function api(path, opts = {}) {
+  const h = {};
+  if (motLogado && motLogado.token) h.Authorization = 'Bearer ' + motLogado.token;
+  let body;
+  if (opts.body !== undefined) { h['Content-Type'] = 'application/json'; body = JSON.stringify(opts.body); }
+  const ctl = new AbortController(), tmo = setTimeout(() => ctl.abort(), opts.timeout || 30000);
+  let resp;
+  try { resp = await fetch(API + path, { method: opts.method || 'GET', headers: h, body, signal: ctl.signal }); }
+  finally { clearTimeout(tmo); }
+  let json = null;
+  try { json = await resp.json(); } catch (_) {}
+  if (!resp.ok || !json || json.ok === false) {
+    const e = new Error((json && json.msg) || ('Erro ' + resp.status + ' no servidor.'));
+    e.status = resp.status; e.motivo = json && json.motivo; throw e;
+  }
+  return json;
+}
+const sessaoInvalida = e => e && (e.status === 401 || e.status === 403);
+const temRecibos = r => Array.isArray(r.recibos) && r.recibos.length > 0;
+let msgSessao = '';
+
+// ══════════════════════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════════════════════
+async function doLogin() {
+  const cod = $('lcod').value.trim(), senha = $('lpass').value.trim();
+  const lerr = $('lerr'), btn = $('lbtn');
+  lerr.textContent = '';
+  if (!cod)   { lerr.textContent = '❌ Digite seu código de motorista.'; $('lcod').focus(); return; }
+  if (!senha) { lerr.textContent = '❌ Digite sua senha.'; $('lpass').focus(); return; }
+
+  btn.disabled = true; btn.textContent = 'VERIFICANDO...';
+  try {
+    motLogado = null;
+    const r = await api('/api/login', { method: 'POST', body: { cod, senha } });   // o servidor confere senha + cadastro ATIVO
+    motLogado = Object.assign({ cod: r.motorista.codigo, token: r.token, cadastro: true }, r.motorista);
+    sessionStorage.setItem('rd_mot', JSON.stringify(motLogado));
+    entrarNoApp();
+  } catch (e) {
+    motLogado = null;
+    if (e.motivo === 'senha') { $('lpass').value = ''; $('lpass').focus(); }
+    lerr.textContent = e.status ? '❌ ' + e.message : '⚠️ Não foi possível conectar ao servidor. Verifique a internet e tente de novo.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'ENTRAR';
+  }
+}
+
+function doLogout() { sessionStorage.removeItem('rd_mot'); location.reload(); }
+
+function entrarNoApp() {
+  $('ls').style.display = 'none';
+  $('app').style.display = 'flex';
+  aplicarMotoristaUI();
+  carregarDados();
+}
+
+function autoLogin() {
+  const s = sessionStorage.getItem('rd_mot');
+  if (!s) return;
+  try {
+    motLogado = JSON.parse(s);
+    $('ls').style.display = 'none';
+    $('app').style.display = 'flex';
+    aplicarMotoristaUI();
+    carregarMotorista(true).then(st => { if (st === 'notfound') sairPorCadastro(); });
+    carregarDados();
+  } catch (e) { console.error(e); sessionStorage.removeItem('rd_mot'); }
+}
+
+function sairPorCadastro(msg) {
+  sessionStorage.removeItem('rd_mot');
+  sessionStorage.setItem('rd_msg', msg || msgSessao || 'Sua sessão terminou. Entre novamente.');
+  location.reload();
+}
+
+// ══════════════════════════════════════════════════════════════
+// CADASTRO DO MOTORISTA (banco de dados)
+// ══════════════════════════════════════════════════════════════
+function aplicarMotoristaUI() {
+  const m = motLogado || {};
+  const nome = m.nome || ('Motorista ' + (m.cod || ''));
+  $('sb-nome').textContent = nome;
+  $('sb-cod').textContent  = m.cod || '—';
+  $('sb-tipo').textContent = (m.tipo ? m.tipo + ' · ' : '') + 'MOTORISTA';
+  $('mh-nome').textContent = nome;
+  $('mh-cod').textContent  = m.cod || '—';
+
+  $('nr-nome').value = m.nome || '';
+  $('nr-cpf').value  = m.cpfcnpj || '';
+  $('nr-tipo').value = m.tipo || '';
+  $('nr-cod').value  = m.cod || '';
+  const extra = [];
+  if (m.placa)   extra.push('Placa: <b>' + esc(m.placa) + '</b>');
+  if (m.veiculo) extra.push('Veículo: <b>' + esc(m.veiculo) + '</b>');
+  $('nr-meta').innerHTML = extra.join(' &nbsp;·&nbsp; ');
+}
+
+function nrStatusMotorista(estado, msg) {
+  const st = $('nr-mstat'), al = $('nr-alert');
+  al.style.display = 'none';
+  if (estado === 'loading') { st.textContent = 'carregando...'; return; }
+  if (estado === 'ok')      { st.textContent = '✓ identificado pelo login'; return; }
+  st.textContent = '⚠ não carregou';
+  al.innerHTML = esc(msg) + '<button onclick="carregarMotorista(true)">Tentar novamente</button>';
+  al.style.display = 'block';
+}
+
+// Retorna: 'ok' | 'notfound' (sessão vencida / cadastro inativo) | 'error' (sem conexão) | 'stale' (sem conexão, usando último cadastro)
+async function carregarMotorista(forcar) {
+  if (!motLogado) return 'error';
+  if (motLogado.cadastro && !forcar) { aplicarMotoristaUI(); nrStatusMotorista('ok'); return 'ok'; }
+  nrStatusMotorista('loading');
+  try {
+    const r = await api('/api/me');                           // cadastro atual, lido do banco
+    Object.assign(motLogado, r.motorista, { cadastro: true });
+    sessionStorage.setItem('rd_mot', JSON.stringify(motLogado));
+    aplicarMotoristaUI();
+    nrStatusMotorista('ok');
+    return 'ok';
+  } catch (e) {
+    if (sessaoInvalida(e)) { msgSessao = e.message; nrStatusMotorista('err', e.message); return 'notfound'; }
+    console.error('Erro ao carregar motorista:', e);
+    if (motLogado.cadastro) { nrStatusMotorista('ok'); return 'stale'; }   // mantém os dados do último acesso
+    nrStatusMotorista('err', 'Não foi possível carregar seus dados. Verifique a internet.');
+    return 'error';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// ABAS
+// ══════════════════════════════════════════════════════════════
+function showTab(t) {
+  const nova = t === 'nova';
+  $('tab-lista').style.display = nova ? 'none' : 'block';
+  $('tab-nova').style.display  = nova ? 'block' : 'none';
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('hact-lista').style.display = nova ? 'none' : 'flex';
+  $('hact-nova').style.display  = nova ? 'flex' : 'none';
+  $('h-title').textContent = nova ? 'Nova Solicitação de Reembolso' : 'Meus Reembolsos';
+  $('h-sub').textContent   = nova ? 'RD – Despesas Pagas · seus dados já vêm do login' : 'Acompanhamento das suas prestações de contas';
+  if (nova) nrAbrir();
+  window.scrollTo({ top: 0, left: 0 });
+}
+
+// ══════════════════════════════════════════════════════════════
+// DADOS (lista de reembolsos do motorista)
+// ══════════════════════════════════════════════════════════════
+async function carregarDados() {
+  setEstado('loading');
+  try {
+    const json = await api('/api/reembolsos');                // o servidor já devolve SOMENTE os registros deste motorista
+    allData = json.registros || [];
+
+    if (allData.length > 0 && !motLogado.cadastro) {          // fallback se o cadastro não carregou
+      const r = allData[0];
+      if (r.motorista) motLogado.nome = r.motorista;
+      if (r.tipo)      motLogado.tipo = r.tipo;
+      sessionStorage.setItem('rd_mot', JSON.stringify(motLogado));
+      aplicarMotoristaUI();
+    }
+    $('last-upd').textContent = 'Atualizado: ' + new Date().toLocaleString('pt-BR');
+    filtrar();
+    setEstado(allData.length > 0 ? 'table' : 'empty');
+  } catch (e) {
+    if (sessaoInvalida(e)) { sairPorCadastro(e.message); return; }
+    console.error(e);
+    setEstado('error', e.status ? e.message : 'Sem conexão com o servidor.');
+  }
+}
+
+function setEstado(s, msg) {
+  const ts = $('tstate'), tb = $('tbl');
+  if (s === 'table') { ts.style.display = 'none'; tb.style.display = 'table'; return; }
+  ts.style.display = 'block'; tb.style.display = 'none';
+  if (s === 'loading') ts.innerHTML = '<div class="spin"></div><p>Carregando seus reembolsos...</p>';
+  else if (s === 'empty') ts.innerHTML = '<div class="ico">📭</div><p>Você ainda não tem reembolsos registrados.<br><small>Toque em “Nova solicitação” para enviar o primeiro.</small></p>';
+  else ts.innerHTML = '<div class="ico">❌</div><p>Erro ao carregar: ' + esc(msg || '') + '</p>';
+}
+
+// ── filtros ──
+function parseDateISO(s) {
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  try {
+    const d = new Date(s);
+    if (!isNaN(d)) { const off = d.getTimezoneOffset() * 60000; return new Date(d - off).toISOString().split('T')[0]; }
+  } catch (e) {}
+  if (s.includes('/')) { const p = s.split('/'); return p[2] + '-' + p[1].padStart(2,'0') + '-' + p[0].padStart(2,'0'); }
+  return s.substring(0, 10);
+}
+function filtrar() {
+  const fProto = $('f-proto').value.trim().toLowerCase(), fIni = $('f-ini').value, fFim = $('f-fim').value;
+  const fTipo = $('f-tipo').value, fStatus = $('f-status').value;
+  filtrado = allData.filter(r => {
+    if (fProto && !r.protocolo?.toLowerCase().includes(fProto)) return false;
+    if (fTipo && r.despesa !== fTipo) return false;
+    if (fStatus && r.status !== fStatus) return false;
+    if (fIni || fFim) {
+      const d = parseDateISO(r.data_solicitacao);
+      if (fIni && d && d < fIni) return false;
+      if (fFim && d && d > fFim) return false;
+    }
+    return true;
+  });
+  renderTabela(); atualizarKPIs(); renderAvisos(); renderGraficos();
+}
+function limparFiltros() {
+  ['f-proto','f-ini','f-fim'].forEach(id => $(id).value = '');
+  $('f-tipo').value = ''; $('f-status').value = '';
+  filtrar();
+}
+
+const isApr = r => r.status === 'Aprovado' || r.status === 'Pago';
+const soma  = arr => arr.reduce((a, r) => a + (r.valor || 0), 0);
+const pct   = (n, t) => t ? (n / t * 100).toFixed(1).replace('.', ',') + '%' : '0%';
+
+// ── KPIs ──
+function atualizarKPIs() {
+  const apr = filtrado.filter(isApr), pen = filtrado.filter(r => r.status === 'Pendente' || !r.status);
+  const rec = filtrado.filter(r => r.status === 'Recusado');
+  const protos = new Set(filtrado.map(r => r.protocolo));
+  const comRec = new Set(filtrado.filter(temRecibos).map(r => r.protocolo));
+  $('kpi-total').textContent   = fmtMoney(soma(filtrado));
+  $('kpi-total-s').textContent = filtrado.length + (filtrado.length === 1 ? ' despesa' : ' despesas');
+  $('kpi-protos').textContent  = protos.size;
+  $('kpi-apr').textContent     = apr.length;  $('kpi-apr-s').textContent  = fmtMoney(soma(apr));
+  $('kpi-pend').textContent    = pen.length;  $('kpi-pend-s').textContent = fmtMoney(soma(pen));
+  $('kpi-rec').textContent     = rec.length;  $('kpi-rec-s').textContent  = fmtMoney(soma(rec));
+  $('kpi-rcb').textContent     = comRec.size; $('kpi-rcb-s').textContent  = 'de ' + protos.size + (protos.size === 1 ? ' formulário' : ' formulários');
+}
+
+// ── tabela ──
+function renderTabela() {
+  const tbody = $('tbody');
+  $('res-info').textContent = filtrado.length === allData.length
+    ? filtrado.length + ' registro' + (filtrado.length !== 1 ? 's' : '')
+    : filtrado.length + ' de ' + allData.length + ' registros';
+  if (!filtrado.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--muted);display:table-cell">Nenhum resultado para os filtros aplicados.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtrado.map((r, i) => {
+    const rec = temRecibos(r) ? '<button class="lnk" onclick="event.stopPropagation();abrirGaleria(' + i + ')">' + ico('clip') + 'Ver (' + r.recibos.length + ')</button>' : '<span class="t-mut">—</span>';
+    const st = esc(r.status || 'Pendente');
+    return '<tr onclick="abrirModal(' + i + ')">' +
+      '<td class="t-proto" data-l="Protocolo">' + esc(r.protocolo || '—') + '</td>' +
+      '<td class="t-mut" data-l="Data">' + fmtDate(r.data_solicitacao) + '</td>' +
+      '<td data-l="Despesa">' + esc(r.despesa || '—') + '</td>' +
+      '<td class="t-mut" data-l="NF">' + esc(r.nf || '—') + '</td>' +
+      '<td class="t-mut" data-l="Carga">' + esc(r.carga || '—') + '</td>' +
+      '<td data-l="Cliente">' + esc(r.cliente || '—') + '</td>' +
+      '<td class="t-r t-val" data-l="Valor">' + fmtMoney(r.valor) + '</td>' +
+      '<td class="t-r" data-l="Total" style="font-weight:600">' + fmtMoney(r.total_formulario) + '</td>' +
+      '<td data-l="Status"><span class="badge ' + st + '">' + st + '</span></td>' +
+      '<td data-l="Recibos">' + rec + '</td></tr>';
+  }).join('');
+}
+
+// ── avisos ──
+function renderAvisos() {
+  const pen = filtrado.filter(r => r.status === 'Pendente' || !r.status).length;
+  const rec = filtrado.filter(r => r.status === 'Recusado').length;
+  const apr = filtrado.filter(isApr).length;
+  const comRec = new Set(filtrado.filter(temRecibos).map(r => r.protocolo)).size;
+  const txt = (n, s, p) => n ? n + ' ' + (n === 1 ? s : p) : 'nenhuma ocorrência';
+  const html = [
+    ['#8b5cf6', '#f3eefe', 'camera', 'Recibos digitais', txt(comRec, 'formulário com fotos anexadas', 'formulários com fotos anexadas')],
+    ['#f59e0b', '#fff7e0', 'clock',  'Aguardando análise', txt(pen, 'despesa pendente', 'despesas pendentes')],
+    ['#ef4444', '#fdecec', 'x',      'Recusados',          txt(rec, 'despesa recusada', 'despesas recusadas')],
+    ['#22c55e', '#e9f9ee', 'check',  'Aprovados / pagos',  txt(apr, 'despesa aprovada', 'despesas aprovadas')],
+  ].map(a => '<div class="al" style="--c:' + a[0] + ';--b:' + a[1] + '"><div class="h">' + ico(a[2]) + a[3] + '<span class="w">agora</span></div><small>' + a[4] + '</small></div>').join('');
+  $('alist').innerHTML = html;
+}
+
+// ── gráficos ──
+const PALETA = ['#f97316', '#34d399', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444'];
+function renderGraficos() { renderBarras(); renderRosca(); renderStats(); }
+
+function renderBarras() {
+  const g = {};
+  filtrado.forEach(r => { const k = r.despesa || 'Outros'; g[k] = (g[k] || 0) + (r.valor || 0); });
+  const itens = Object.entries(g).sort((a, b) => b[1] - a[1]);
+  if (!itens.length) { $('c-bar').innerHTML = '<div class="empty-c">Sem dados para exibir</div>'; return; }
+  const W = 440, H = 220, base = 170, topo = 30, n = itens.length, max = Math.max(...itens.map(i => i[1])) || 1;
+  const bw = Math.min(70, (W - 40) / n - 18), passo = (W - 40) / n;
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Despesas por tipo">';
+  svg += '<line x1="20" y1="' + base + '" x2="' + (W - 20) + '" y2="' + base + '" stroke="#e3e8f0"/>';
+  itens.forEach(([k, v], i) => {
+    const h = Math.max(3, (v / max) * (base - topo)), x = 20 + passo * i + (passo - bw) / 2, y = base - h;
+    svg += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="3" fill="' + PALETA[i % PALETA.length] + '"/>';
+    svg += '<text x="' + (x + bw / 2) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="11" fill="#374151">' + fmtMoney(v) + '</text>';
+    svg += '<text x="' + (x + bw / 2) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="11.5" fill="#4b5563">' + esc(k.length > 12 ? k.slice(0, 11) + '…' : k) + '</text>';
+  });
+  $('c-bar').innerHTML = svg + '</svg>';
+}
+
+function renderRosca() {
+  const cont = { ok: 0, pen: 0, rec: 0, out: 0 };
+  filtrado.forEach(r => { if (isApr(r)) cont.ok++; else if (r.status === 'Recusado') cont.rec++; else if (r.status === 'Pendente' || !r.status) cont.pen++; else cont.out++; });
+  const total = filtrado.length;
+  if (!total) { $('c-donut').innerHTML = '<div class="empty-c">Sem dados para exibir</div>'; return; }
+  const fat = [['Aprovado / Pago', cont.ok, '#22c55e'], ['Pendente', cont.pen, '#f59e0b'], ['Recusado', cont.rec, '#ef4444'], ['Outros', cont.out, '#94a3b8']].filter(f => f[1] > 0);
+  const R = 60, C = 2 * Math.PI * R; let off = 0;
+  let svg = '<svg viewBox="0 0 170 170" role="img" aria-label="Status dos reembolsos"><g transform="rotate(-90 85 85)">';
+  fat.forEach(f => {
+    const len = f[1] / total * C;
+    svg += '<circle cx="85" cy="85" r="' + R + '" fill="none" stroke="' + f[2] + '" stroke-width="26" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '"/>';
+    off += len;
+  });
+  svg += '</g><text x="85" y="84" text-anchor="middle" font-size="26" font-weight="800" fill="#111827">' + total + '</text>' +
+         '<text x="85" y="102" text-anchor="middle" font-size="11" fill="#6b7488">registros</text></svg>';
+  const leg = '<div class="leg"><b>Status</b>' + fat.map(f => '<div style="--c:' + f[2] + '"><i></i>' + f[0] + ' · ' + f[1] + ' (' + pct(f[1], total) + ')</div>').join('') + '</div>';
+  $('c-donut').innerHTML = '<div class="donut">' + svg + leg + '</div>';
+}
+
+function renderStats() {
+  const total = filtrado.length;
+  const apr = filtrado.filter(isApr).length, pen = filtrado.filter(r => r.status === 'Pendente' || !r.status).length;
+  const g = {}; filtrado.forEach(r => { const k = r.despesa || 'Outros'; g[k] = (g[k] || 0) + (r.valor || 0); });
+  const top = Object.entries(g).sort((a, b) => b[1] - a[1])[0];
+  const card = (c, b, bd, icon, lab, val, sub, sm) => '<div class="stat" style="--c:' + c + ';--b:' + b + ';--bd:' + bd + '"><div class="si">' + ico(icon) + '</div><div><small>' + lab + '</small><div class="sv' + (sm ? ' sm' : '') + '">' + val + '</div><em>' + sub + '</em></div></div>';
+  $('stats').innerHTML =
+    card('#16a34a', '#e9f9ee', '#bbf0cc', 'check', '% Aprovados / Pagos', pct(apr, total), apr + ' de ' + total + ' registros') +
+    card('#d97706', '#fff7e0', '#fde3a3', 'clock', '% Pendentes', pct(pen, total), pen + ' de ' + total + ' registros') +
+    card('#2563eb', '#e8f0ff', '#c5d8fb', 'bars', 'Maior tipo de despesa', top ? esc(top[0]) : '—', top ? fmtMoney(top[1]) : 'sem dados', true);
+}
+
+// ── detalhe ──
+function abrirModal(idx) {
+  const r = filtrado[idx]; if (!r) return;
+  $('modal-title').textContent = (r.protocolo || 'Detalhe') + ' — ' + fmtDate(r.data_solicitacao);
+  const msg = {
+    Pendente: 'Seu reembolso está aguardando análise da empresa.',
+    Aprovado: 'Seu reembolso foi aprovado pela empresa!',
+    Pago:     'Seu reembolso foi aprovado e o pagamento foi realizado.',
+    Recusado: 'Seu reembolso foi recusado. Entre em contato com a empresa.',
+  };
+  const st = r.status || 'Pendente';
+  $('modal-body').innerHTML =
+    '<div class="msec"><div class="msec-t">Dados da prestação</div>' +
+      '<div class="mrow"><span>Protocolo</span><span style="color:var(--navy)">' + esc(r.protocolo || '—') + '</span></div>' +
+      '<div class="mrow"><span>Data</span><span>' + fmtDate(r.data_solicitacao) + '</span></div>' +
+      '<div class="mrow"><span>Enviado em</span><span style="font-size:12px;color:var(--muted)">' + esc(fmtDate(r.data_envio) !== '—' ? fmtDate(r.data_envio) : (r.data_envio || '—')) + '</span></div>' +
+      '<div class="mrow"><span>Observações</span><span>' + esc(r.observacoes && r.observacoes !== '-' ? r.observacoes : '—') + '</span></div></div>' +
+    '<div class="msec"><div class="msec-t">Despesa</div><div class="tbox" style="max-height:none"><table class="mtable"><thead><tr><th>Tipo</th><th>NF</th><th>Carga</th><th>Cliente</th><th>Valor</th><th>Total</th></tr></thead><tbody><tr>' +
+      '<td>' + esc(r.despesa || '—') + '</td><td>' + esc(r.nf || '—') + '</td><td>' + esc(r.carga || '—') + '</td><td>' + esc(r.cliente || '—') + '</td>' +
+      '<td style="font-weight:700">' + fmtMoney(r.valor) + '</td><td style="font-weight:700">' + fmtMoney(r.total_formulario) + '</td></tr></tbody></table></div></div>' +
+    '<div class="msec"><div class="msec-t">Status do reembolso</div><div class="stinfo"><span class="badge ' + esc(st) + '">' + esc(st) + '</span><p>' + esc(msg[st] || st) + '</p></div></div>' +
+    (temRecibos(r) ? '<button class="rbig" onclick="abrirGaleria(' + idx + ')">' + ico('camera') + 'Ver recibos (' + r.recibos.length + ')</button>' : '');
+  $('overlay').classList.add('open');
+}
+// ── galeria de recibos (as imagens são baixadas com o token e exibidas como blob) ──
+let galUrls = [];
+async function abrirGaleria(idx) {
+  const r = filtrado[idx]; if (!r || !temRecibos(r)) return;
+  $('gal-title').textContent = 'Recibos — ' + (r.protocolo || '');
+  $('gal-grid').innerHTML = r.recibos.map((f, i) => '<a class="galitem" id="gal-' + i + '"><span>Carregando...</span></a>').join('');
+  $('gal').classList.add('open');
+  r.recibos.forEach(async (f, i) => {
+    try {
+      const resp = await fetch(API + '/api/recibo?id=' + f.id, { headers: { Authorization: 'Bearer ' + motLogado.token } });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const url = URL.createObjectURL(await resp.blob()); galUrls.push(url);
+      const a = $('gal-' + i); if (!a) return;
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = '<img src="' + url + '" alt="Recibo ' + (i + 1) + '"><em>' + esc(f.nome) + '</em>';
+    } catch (e) { const a = $('gal-' + i); if (a) a.innerHTML = '<span>Não foi possível carregar</span>'; }
+  });
+}
+function fecharGaleria() {
+  $('gal').classList.remove('open');
+  galUrls.forEach(u => URL.revokeObjectURL(u)); galUrls = []; $('gal-grid').innerHTML = '';
+}
+
+function fecharModal(e) { if (e.target === $('overlay')) fecharModalDireto(); }
+function fecharModalDireto() { $('overlay').classList.remove('open'); }
+
+// ── exportar ──
+function exportCSV() {
+  if (!filtrado.length) { toast('Nenhum dado para exportar.', 'err'); return; }
+  const cols = ['PROTOCOLO','DATA_SOLICITACAO','DATA_ENVIO','DESPESA','NF','CARGA','CLIENTE','VALOR','TOTAL_FORMULARIO','STATUS','QTD_RECIBOS'];
+  const rows = filtrado.map(r => [r.protocolo, fmtDate(r.data_solicitacao), fmtDate(r.data_envio) || r.data_envio,
+    r.despesa, r.nf, r.carga, r.cliente, (r.valor || 0).toFixed(2).replace('.', ','),
+    (r.total_formulario || 0).toFixed(2).replace('.', ','), r.status, (r.recibos || []).length]);
+  const csv = [cols, ...rows].map(r => r.map(c => '"' + (c || '').toString().replace(/"/g, '""') + '"').join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'meus-reembolsos-' + nrHoje() + '.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('CSV exportado! ' + filtrado.length + ' registros.', 'ok');
+}
+
+// ══════════════════════════════════════════════════════════════
+// NOVA SOLICITAÇÃO
+// ══════════════════════════════════════════════════════════════
+const NR_TIPOS = ['Descarga', 'Mercadoria', 'Strech', 'Boletos'];
+const NR_MAX = 6, NR_MAX_FOTOS = 8;
+let nrProto = '', nrIniciado = false, nrOcupado = false, nrAssinou = false;
+let nrCanvas = null, nrCtx = null, nrDesenhando = false, nrUx = 0, nrUy = 0;
+let nrFotos = [], nrFotoSeq = 0, nrStream = null;
+
+function nrAbrir() {
+  if (!nrIniciado) {
+    nrIniciado = true;
+    nrNovoProtocolo();
+    $('nr-data').value = nrHoje();
+    nrAddExp();
+    nrIniciarAssinatura();
+    $('nr-expl').addEventListener('click', nrCliqueDespesa);
+    $('nr-expl').addEventListener('input', nrInputDespesa);
+    $('nr-expl').addEventListener('change', nrInputDespesa);
+    $('nr-file').addEventListener('change', e => { nrAddArquivos([...e.target.files]); e.target.value = ''; });
+    $('nr-cam').addEventListener('change',  e => { nrAddArquivos([...e.target.files]); e.target.value = ''; });
+  }
+  nrAjustarAssinatura();
+  aplicarMotoristaUI();
+  carregarMotorista(true).then(st => { if (st === 'notfound') sairPorCadastro(); });   // sempre atualiza pelo banco
+}
+
+function nrNovoProtocolo() {
+  const rnd = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(6, '0').substring(0, 6);
+  nrProto = 'Ticket: ' + rnd;
+  $('nr-proto').textContent = '# ' + nrProto;
+}
+
+function nrResumo() {
+  $('nr-sum-n').textContent = nrColetar().length;
+  $('nr-sum-f').textContent = nrFotos.length;
+}
+
+function nrAddExp() {
+  const list = nrEl('nr-expl');
+  if (list.children.length >= NR_MAX) return;
+  const d = document.createElement('div');
+  d.className = 'nr-exp';
+  d.innerHTML = `
+    <div class="nr-exp-h">
+      <div class="nr-exp-l"><div class="nr-exp-n">1</div><span class="nr-exp-t">Despesa 1</span></div>
+      <div class="nr-exp-r"><span class="nr-exp-sum">—</span><span class="nr-exp-ch">&#x25BE;</span></div>
+    </div>
+    <div class="nr-exp-b">
+      <div class="nr-f"><label>Tipo <span class="rq">*</span></label>
+        <select class="f-tipo">${NR_TIPOS.map(t => '<option>' + t + '</option>').join('')}</select></div>
+      <div class="nr-r2">
+        <div class="nr-f"><label>NF</label><input type="text" class="f-nf" placeholder="ex: NF-001"></div>
+        <div class="nr-f"><label>Carga</label><input type="text" class="f-carga" placeholder="ex: 001"></div>
+      </div>
+      <div class="nr-r2">
+        <div class="nr-f"><label>Cliente</label><input type="text" class="f-cliente" placeholder="Nome do cliente"></div>
+        <div class="nr-f"><label>Valor R$ <span class="rq">*</span></label>
+          <input type="text" class="f-valor" inputmode="numeric" placeholder="0,00"></div>
+      </div>
+      <button type="button" class="nr-rm">&#x2715; Remover</button>
+    </div>`;
+  list.appendChild(d);
+  nrRenumerar();
+}
+
+function nrRenumerar() {
+  const itens = nrEl('nr-expl').querySelectorAll('.nr-exp');
+  itens.forEach((el, i) => {
+    el.querySelector('.nr-exp-n').textContent = i + 1;
+    el.querySelector('.nr-exp-t').textContent = 'Despesa ' + (i + 1);
+  });
+  nrEl('nr-add').disabled = itens.length >= NR_MAX;
+}
+
+function nrCliqueDespesa(e) {
+  const rm = e.target.closest('.nr-rm');
+  if (rm) {
+    rm.closest('.nr-exp').remove();
+    if (!nrEl('nr-expl').children.length) nrAddExp();   // sempre mantém ao menos 1
+    nrRenumerar(); nrTotal();
+    return;
+  }
+  const h = e.target.closest('.nr-exp-h');
+  if (h) h.parentElement.classList.toggle('closed');
+}
+
+function nrInputDespesa(e) {
+  const el = e.target.closest('.nr-exp');
+  if (!el) return;
+  if (e.target.classList.contains('f-valor')) {
+    const v = e.target.value.replace(/\D/g, '');
+    e.target.value = v ? (parseInt(v, 10) / 100).toFixed(2).replace('.', ',') : '';
+  }
+  const tipo = el.querySelector('.f-tipo').value;
+  const nf   = el.querySelector('.f-nf').value;
+  const val  = el.querySelector('.f-valor').value;
+  el.querySelector('.nr-exp-sum').textContent = tipo + (nf ? ' NF:' + nf : '') + (val ? ' R$' + val : '');
+  el.classList.toggle('ok', !!val);
+  nrTotal();
+}
+
+const nrMoney = s => parseFloat((s || '0').replace(/\./g, '').replace(',', '.')) || 0;
+
+function nrColetar() {
+  return [...nrEl('nr-expl').querySelectorAll('.nr-exp')].map(el => ({
+    tipo:    el.querySelector('.f-tipo').value,
+    nf:      el.querySelector('.f-nf').value.trim(),
+    carga:   el.querySelector('.f-carga').value.trim(),
+    cliente: el.querySelector('.f-cliente').value.trim(),
+    valor:   nrMoney(el.querySelector('.f-valor').value),
+  })).filter(d => d.valor > 0);
+}
+
+function nrTotal() {
+  const t = nrColetar().reduce((a, d) => a + d.valor, 0);
+  nrEl('nr-total').textContent = fmtMoney(t);
+  nrResumo();
+}
+
+// ── ASSINATURA (pointer events: funciona com dedo e mouse) ────
+function nrIniciarAssinatura() {
+  nrCanvas = nrEl('nr-sig');
+  nrCtx = nrCanvas.getContext('2d');
+  const pos = e => {
+    const r = nrCanvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (nrCanvas.width / r.width),
+             y: (e.clientY - r.top)  * (nrCanvas.height / r.height) };
+  };
+  nrCanvas.addEventListener('pointerdown', e => {
+    e.preventDefault(); nrCanvas.setPointerCapture(e.pointerId);
+    nrDesenhando = true; const p = pos(e); nrUx = p.x; nrUy = p.y;
+  });
+  nrCanvas.addEventListener('pointermove', e => {
+    if (!nrDesenhando) return;
+    const p = pos(e);
+    nrCtx.beginPath(); nrCtx.moveTo(nrUx, nrUy); nrCtx.lineTo(p.x, p.y); nrCtx.stroke();
+    nrUx = p.x; nrUy = p.y; nrAssinou = true;
+  });
+  const fim = () => { nrDesenhando = false; };
+  nrCanvas.addEventListener('pointerup', fim);
+  nrCanvas.addEventListener('pointercancel', fim);
+}
+
+function nrAjustarAssinatura() {
+  // O canvas só tem largura real quando a aba está visível
+  const w = nrCanvas.offsetWidth;
+  if (w && nrCanvas.width !== w && !nrAssinou) nrCanvas.width = w;
+  nrCtx.strokeStyle = '#1a1a2e'; nrCtx.lineWidth = 2.5; nrCtx.lineCap = nrCtx.lineJoin = 'round';
+}
+function nrLimparAssinatura() {
+  nrCtx.clearRect(0, 0, nrCanvas.width, nrCanvas.height);
+  nrAssinou = false;
+}
+
+
+
+// ══════════════════════════════════════════════════════════════
+// RECIBOS — imagem do aparelho ou câmera
+// ══════════════════════════════════════════════════════════════
+function nrCanvasParaJpeg(fonte, w, h) {          // reduz p/ no máx. 1600px e comprime (≈150–400 KB)
+  const k = Math.min(1, 1600 / Math.max(w, h));
+  const cw = Math.round(w * k), ch = Math.round(h * k);
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch);
+  x.drawImage(fonte, 0, 0, cw, ch);
+  let url = c.toDataURL('image/jpeg', 0.72);
+  for (const qual of [0.6, 0.5, 0.4]) {                       // o servidor aceita até 2 MB por imagem
+    if (url.length * 0.75 <= 1.6 * 1024 * 1024) break;
+    url = c.toDataURL('image/jpeg', qual);
+  }
+  return url;
+}
+
+function nrComprimir(arquivo) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(arquivo), img = new Image();
+    img.onload  = () => { try { res(nrCanvasParaJpeg(img, img.naturalWidth, img.naturalHeight)); } catch (e) { rej(e); } finally { URL.revokeObjectURL(u); } };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('formato')); };
+    img.src = u;
+  });
+}
+
+async function nrAddArquivos(arquivos) {
+  for (const f of arquivos) {
+    if (nrFotos.length >= NR_MAX_FOTOS) { toast('Máximo de ' + NR_MAX_FOTOS + ' imagens por solicitação.', 'err'); break; }
+    if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) { toast('“' + f.name + '” não é uma imagem.', 'err'); continue; }
+    try { nrPushFoto(await nrComprimir(f)); }
+    catch (e) { toast('Não consegui ler “' + f.name + '”. Tente tirar uma foto ou usar JPG/PNG.', 'err'); }
+  }
+}
+
+function nrPushFoto(url) {
+  nrFotos.push({ id: ++nrFotoSeq, url, kb: Math.round(url.length * 0.75 / 1024) });
+  nrRenderFotos();
+}
+function nrRemoverFoto(id) { nrFotos = nrFotos.filter(f => f.id !== id); nrRenderFotos(); }
+
+function nrRenderFotos() {
+  $('nr-thumbs').innerHTML = nrFotos.map((f, i) =>
+    '<div class="th"><img src="' + f.url + '" alt="Recibo ' + (i + 1) + '">' +
+    '<button onclick="nrRemoverFoto(' + f.id + ')" aria-label="Remover foto">' + ico('x') + '</button>' +
+    '<span>Recibo ' + (i + 1) + ' · ' + f.kb + ' KB</span></div>').join('');
+  $('nr-fotos-n').textContent = nrFotos.length + ' foto(s)';
+  $('cam-n').textContent = nrFotos.length + ' foto(s)';
+  $('nr-bcam').disabled = $('nr-bimg').disabled = nrFotos.length >= NR_MAX_FOTOS;
+  nrResumo();
+}
+
+// Celular/tablet: abre a câmera nativa. Computador: abre a webcam numa tela própria.
+function nrAbrirCamera() {
+  if (nrFotos.length >= NR_MAX_FOTOS) { toast('Máximo de ' + NR_MAX_FOTOS + ' imagens por solicitação.', 'err'); return; }
+  const movel = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  if (movel || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('nr-cam').click(); return; }
+  nrCamAbrirWeb();
+}
+async function nrCamAbrirWeb() {
+  try {
+    nrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false });
+    $('cam-v').srcObject = nrStream;
+    $('cam-n').textContent = nrFotos.length + ' foto(s)';
+    $('cam').classList.add('show');
+  } catch (e) {
+    console.warn('Câmera:', e);
+    toast('Câmera indisponível ou sem permissão. Escolha uma imagem do aparelho.', 'err');
+    $('nr-file').click();
+  }
+}
+function nrCamFoto() {
+  const v = $('cam-v'); if (!v.videoWidth) return;
+  if (nrFotos.length >= NR_MAX_FOTOS) { toast('Máximo de ' + NR_MAX_FOTOS + ' imagens.', 'err'); return; }
+  nrPushFoto(nrCanvasParaJpeg(v, v.videoWidth, v.videoHeight));
+}
+function nrCamFechar() {
+  if (nrStream) nrStream.getTracks().forEach(t => t.stop());
+  nrStream = null; $('cam-v').srcObject = null; $('cam').classList.remove('show');
+}
+
+// ── VALIDAÇÃO ─────────────────────────────────────────────────
+function nrValidar() {
+  if (!motLogado || !motLogado.cadastro) {
+    toast('Seus dados de motorista ainda não carregaram. Tentando de novo...', 'err'); carregarMotorista(true); return false;
+  }
+  if (!$('nr-data').value) { toast('Informe a data.', 'err'); return false; }
+  if (!nrColetar().length) { toast('Adicione ao menos uma despesa com valor.', 'err'); return false; }
+  return true;
+}
+
+function nrGerarPDF(proto, nome, cod, cpfcnpj, tipoPj, dataFmt, despesas, obs, recibos) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, M = 15;
+  doc.setFillColor(45,53,97); doc.rect(0,0,W,44,'F');
+  doc.setFillColor(245,166,35); doc.rect(0,42,W,2,'F');
+  doc.setFillColor(245,166,35); doc.roundedRect(M,7,24,24,3,3,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(45,53,97);
+  doc.text('RD', M+9, 22);
+  doc.setFontSize(14); doc.setTextColor(255,255,255);
+  doc.text('DESPESAS PAGAS', M+28, 16);
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(160,170,200);
+  doc.text('Reembolso de Despesas de Motorista - Disdal', M+28, 23);
+  doc.setFillColor(245,166,35); doc.roundedRect(W-M-42,6,42,11,2,2,'F');
+  doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(45,53,97);
+  doc.text(proto, W-M-21, 14, { align:'center' });
+  doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(160,170,200);
+  doc.text('Emitido: ' + new Date().toLocaleString('pt-BR'), W-M-21, 37, { align:'center' });
+  let y = 54;
+  doc.setFillColor(240,243,252); doc.roundedRect(M,y,W-M*2,36,3,3,'F');
+  doc.setFillColor(245,166,35); doc.rect(M,y,3,36,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(100,110,140);
+  doc.text('DADOS DO MOTORISTA', M+7, y+7);
+  doc.setFontSize(9.5); doc.setTextColor(30,35,60);
+  const row = (label, val, x, yy) => {
+    doc.setFont('helvetica','bold'); doc.text(label, x, yy);
+    doc.setFont('helvetica','normal'); doc.text(String(val), x + label.length*2.1 + 2, yy);
+  };
+  row('Nome:', nome, M+7, y+17);
+  row('Cod:', cod, M+7, y+26);
+  row('CPF/CNPJ:', cpfcnpj, W/2, y+17);
+  row('Tipo:', tipoPj, W/2, y+26);
+  row('Data:', dataFmt, M+7, y+34);
+  y += 44;
+  doc.setFillColor(45,53,97); doc.rect(M,y,W-M*2,10,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(255,255,255);
+  const cx = [M+1, M+10, M+38, M+64, M+92, M+138];
+  ['N','DESPESA','NF','CARGA','CLIENTE','VALOR'].forEach((h,i) => doc.text(h, cx[i], y+7));
+  y += 10; let tot = 0, ri = 0;
+  despesas.forEach((d,i) => {
+    tot += d.valor;
+    if (ri % 2 === 0) { doc.setFillColor(248,250,255); doc.rect(M,y,W-M*2,9,'F'); }
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(30,35,60);
+    doc.text(String(i+1), cx[0], y+6);
+    doc.text((d.tipo||'').substring(0,13), cx[1], y+6);
+    doc.text((d.nf||'-').substring(0,12), cx[2], y+6);
+    doc.text((d.carga||'-').substring(0,12), cx[3], y+6);
+    doc.text((d.cliente||'-').substring(0,17), cx[4], y+6);
+    doc.setFont('helvetica','bold');
+    doc.text('R$' + d.valor.toFixed(2).replace('.',','), cx[5], y+6);
+    doc.setDrawColor(220,225,240); doc.setLineWidth(0.2); doc.line(M,y+9,W-M,y+9);
+    y += 9; ri++; if (y > 255) { doc.addPage(); y = 20; }
+  });
+  doc.setFillColor(45,53,97); doc.rect(M,y,W-M*2,12,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(255,255,255);
+  doc.text('TOTAL GERAL', cx[1], y+8);
+  doc.setTextColor(245,166,35); doc.setFontSize(12);
+  doc.text('R$' + tot.toFixed(2).replace('.',','), cx[5], y+9);
+  y += 20;
+  if (obs) {
+    if (y > 240) { doc.addPage(); y = 20; }
+    doc.setFillColor(255,248,230); doc.roundedRect(M,y,W-M*2,20,2,2,'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(120,90,20);
+    doc.text('OBSERVACOES', M+4, y+7);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(60,55,30);
+    doc.text(doc.splitTextToSize(obs, W-M*2-8), M+4, y+13);
+    y += 24;
+  }
+  if (recibos && recibos.n) {
+    if (y > 245) { doc.addPage(); y = 20; }
+    doc.setFillColor(237,242,255); doc.roundedRect(M,y,W-M*2,16,2,2,'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(60,80,150);
+    doc.text('RECIBOS DIGITAIS (' + recibos.n + (recibos.n > 1 ? ' FOTOS)' : ' FOTO)'), M+4, y+6);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(30,60,140);
+    if (recibos.link) doc.textWithLink('Abrir pasta no Drive', M+4, y+12, { url: recibos.link });
+    y += 20;
+  }
+  if (nrAssinou) {
+    if (y > 235) { doc.addPage(); y = 20; }
+    doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(100,110,140);
+    doc.text('ASSINATURA DO MOTORISTA', M, y); y += 4;
+    doc.addImage(nrCanvas.toDataURL('image/png'), 'PNG', M, y, 70, 24);
+    y += 28; doc.setDrawColor(180,185,200); doc.setLineWidth(0.3); doc.line(M,y,M+70,y); y += 4;
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(130,140,160);
+    doc.text(nome, M, y); y += 10;
+  }
+  if (y > 242) { doc.addPage(); y = 20; }
+  doc.setFillColor(248,250,255); doc.setDrawColor(200,210,230); doc.setLineWidth(0.4);
+  doc.roundedRect(M,y,W-M*2,26,2,2,'FD');
+  doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(150,160,185);
+  doc.text('GRAMPEAR OS RECIBOS FISICOS AQUI', W/2, y+10, { align:'center' });
+  doc.setLineDashPattern([2,2],0); doc.setLineWidth(0.3);
+  for (let lx = M+8; lx < W-M-8; lx += 16) doc.line(lx, y+17, lx+10, y+17);
+  doc.setLineDashPattern([],0);
+  const pc = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pc; i++) {
+    doc.setPage(i); doc.setFillColor(45,53,97); doc.rect(0,285,W,12,'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(160,170,200);
+    doc.text('Reembolso de Despesas de Motorista - Disdal - ' + proto + ' - Pag ' + i + '/' + pc, W/2, 293, { align:'center' });
+  }
+  return doc;
+}
+
+
+
+// ── ENVIO DE UM RECIBO (até 3 tentativas; reenviar não duplica) ──
+async function nrUploadFoto(proto, i, f) {
+  const corpo = { protocolo: proto, nome: 'recibo-' + String(i + 1).padStart(2, '0') + '.jpg', tipo: 'image/jpeg', dados: f.url.split(',')[1] };
+  for (let t = 1; t <= 3; t++) {
+    try { return await api('/api/recibo', { method: 'POST', body: corpo, timeout: 60000 }); }
+    catch (e) { if (t === 3 || (e.status && e.status < 500)) throw e; await nrSleep(1200 * t); }
+  }
+}
+
+function nrOv(msg) { $('nr-ovm').textContent = msg; $('nr-ov').classList.add('show'); }
+function nrOvOff() { $('nr-ov').classList.remove('show'); }
+
+// ── ENVIAR ────────────────────────────────────────────────────
+async function nrEnviar() {
+  if (nrOcupado || !nrValidar()) return;
+  nrOcupado = true; $('nr-btn').disabled = true;
+
+  const proto = nrProto, m = motLogado;
+  const nome = m.nome, cod = m.cod, cpf = m.cpfcnpj || '', tipoPj = m.tipo || '';
+  const data = $('nr-data').value, obs = $('nr-obs').value.trim();
+  const dataFmt = new Date(data + 'T12:00:00').toLocaleDateString('pt-BR');
+  const despesas = nrColetar();
+  const total = despesas.reduce((a, d) => a + d.valor, 0), totalFmt = fmtMoney(total);
+  const fotos = nrFotos.slice();
+
+  try {
+    // 1. Banco de dados (Neon): a solicitação é a fonte da verdade — se falhar, nada mais acontece
+    nrOv('Gravando solicitação...');
+    await api('/api/solicitacao', { method: 'POST', body: {
+      protocolo: proto, data_solicitacao: data, observacoes: obs,
+      itens: despesas.map(d => ({ tipo: d.tipo, nf: d.nf, carga: d.carga, cliente: d.cliente, valor: d.valor }))
+    }});
+    for (let i = 0; i < fotos.length; i++) {
+      nrOv('Enviando recibo ' + (i + 1) + ' de ' + fotos.length + '...');
+      await nrUploadFoto(proto, i, fotos[i]);
+    }
+
+    // 2. PDF
+    nrOv('Gerando PDF...');
+    const pdf = nrGerarPDF(proto, nome, cod, cpf, tipoPj, dataFmt, despesas, obs, { n: fotos.length, link: '' });
+    const nomeArq = proto.replace(/[:\s]+/g, '-') + '-' + nome.replace(/\s+/g, '-') + '-' + data + '.pdf';
+    pdf.save(nomeArq);
+
+    // 3. E-mail
+    nrOv('Enviando e-mail...');
+    const td = 'padding:6px 10px;border:1px solid #e2e5f0';
+    const linhasHtml = despesas.map((d, i) =>
+      '<tr style="background:' + (i % 2 === 0 ? '#f4f6fc' : '#fff') + '">' +
+      '<td style="' + td + '">' + (i + 1) + '</td><td style="' + td + '">' + nrEsc(d.tipo) + '</td>' +
+      '<td style="' + td + '">' + nrEsc(d.nf || '-') + '</td><td style="' + td + '">' + nrEsc(d.carga || '-') + '</td>' +
+      '<td style="' + td + '">' + nrEsc(d.cliente || '-') + '</td><td style="' + td + ';font-weight:bold">' + fmtMoney(d.valor) + '</td></tr>').join('');
+    const emailHtml =
+      '<div style="font-family:Arial;background:#f0f3fc;padding:20px"><div style="max-width:600px;margin:auto;background:#fff;border-radius:12px;overflow:hidden">' +
+      '<div style="background:#0a2c5c;padding:22px 28px"><div style="font-size:20px;font-weight:900;color:#fff">RD-DESPESAS PAGAS</div>' +
+      '<div style="font-size:11px;color:#9db3d8;margin-top:3px">Reembolso de Despesas - Disdal</div>' +
+      '<span style="display:inline-block;background:#f59e0b;color:#3b2400;font-weight:bold;font-size:11px;padding:3px 12px;border-radius:20px;margin-top:8px">' + nrEsc(proto) + '</span></div>' +
+      '<div style="padding:18px 28px 0"><div style="background:#f4f6fc;border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:13px">' +
+      '<b>Nome:</b> ' + nrEsc(nome) + ' &nbsp; <b>Cod:</b> ' + nrEsc(cod) + ' &nbsp; <b>' + nrEsc(tipoPj) + '</b> &nbsp; <b>Data:</b> ' + dataFmt + '</div>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#0a2c5c;color:#fff">' +
+      '<th style="padding:7px">N</th><th style="padding:7px">DESPESA</th><th style="padding:7px">NF</th><th style="padding:7px">CARGA</th><th style="padding:7px">CLIENTE</th><th style="padding:7px">VALOR</th></tr></thead>' +
+      '<tbody>' + linhasHtml + '</tbody><tfoot><tr style="background:#0a2c5c"><td colspan="5" style="padding:8px;color:#fff;font-weight:bold">TOTAL GERAL</td>' +
+      '<td style="padding:8px;color:#fcd34d;font-weight:900;font-size:14px">' + totalFmt + '</td></tr></tfoot></table>' +
+      (obs ? '<div style="background:#fff8e6;border:1px solid #f59e0b;border-radius:8px;padding:10px 14px;margin-top:12px"><b style="font-size:10px;color:#7a4f00">OBSERVACOES</b><div style="font-size:12px;margin-top:4px">' + nrEsc(obs) + '</div></div>' : '') +
+      (fotos.length ? '<div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:10px 14px;margin-top:12px;font-size:12px"><b style="font-size:10px;color:#3730a3">RECIBOS DIGITAIS (' + fotos.length + ')</b><div style="margin-top:4px">Fotos salvas no sistema, junto da solicitação.</div></div>' : '') +
+      '</div><div style="background:#f0f3fc;padding:12px;text-align:center;font-size:10px;color:#8a8fb5;margin-top:16px">Enviado automaticamente - Disdal - ' + new Date().toLocaleString('pt-BR') + '</div></div></div>';
+    try {
+      await emailjs.send(RD_CFG.ejsSvc, RD_CFG.ejsTpl, {
+        to_email: RD_CFG.emailTo, subject: '[' + proto + '] RD_Reembolso Despesas - ' + nome + ' - ' + dataFmt,
+        protocolo: proto, motorista: nome, total: totalFmt, email_html: emailHtml, reply_to: RD_CFG.emailTo,
+      });
+    } catch (e) { console.warn('EmailJS:', e); }
+    nrOvOff();
+
+    // 4. App de e-mail (anexar o PDF), como no formulário RD
+    if (RD_CFG.abrirAppEmail) {
+      const assunto = encodeURIComponent('[' + proto + '] RD_Reembolso Despesas - ' + nome + ' - ' + dataFmt);
+      const corpo = encodeURIComponent(
+        'Ola,\n\nSegue em anexo a RD_Reembolso Despesas referente ao protocolo ' + proto + '.' +
+        '\n\nMotorista : ' + nome + '\nCodigo    : ' + cod + '\nData      : ' + dataFmt + '\nTotal     : ' + totalFmt +
+        (fotos.length ? '\nRecibos   : ' + fotos.length + ' foto(s) salva(s) no sistema' : '') +
+        '\n\nINSTRUCAO: O PDF foi salvo no seu aparelho com o nome:\n' + nomeArq + '\nAnexe este arquivo antes de enviar.\n\n-- Enviado pelo Portal do Motorista - Disdal');
+      setTimeout(() => { window.location.href = 'mailto:' + RD_CFG.emailApp + '?subject=' + assunto + '&body=' + corpo; }, 800);
+    }
+
+    // 5. Limpa, volta para a lista e confere se o registro apareceu
+    nrResetar();
+    showTab('lista');
+    toast('Solicitação ' + proto.replace('Ticket: ', '') + ' enviada!' + (fotos.length ? ' Recibos enviados.' : ''), 'ok');
+    await carregarDados();
+    if (!allData.some(r => r.protocolo === proto)) { await nrSleep(4000); await carregarDados(); }
+    if (!allData.some(r => r.protocolo === proto)) toast('Enviada! Se ela ainda não apareceu na lista, toque em Atualizar.', 'ok');
+  } catch (e) {
+    console.error(e);
+    nrOvOff();
+    if (sessaoInvalida(e)) { sairPorCadastro(e.message); return; }
+    const rede = !e.status;                                    // sem resposta do servidor (internet/tempo esgotado)
+    toast(rede ? 'Sem conexão com o servidor. Toque em Enviar de novo — não duplica.' : (e.message || 'Erro ao enviar.'), 'err');
+  } finally {
+    nrOcupado = false; $('nr-btn').disabled = false;
+  }
+}
+
+function nrResetar() {
+  $('nr-obs').value = '';
+  $('nr-data').value = nrHoje();
+  $('nr-expl').innerHTML = '';
+  nrAddExp(); nrTotal();
+  nrLimparAssinatura();
+  nrFotos = []; nrRenderFotos();
+  nrNovoProtocolo();
+}
+
+// ══════════════════════════════════════════════════════════════
+// INÍCIO
+// ══════════════════════════════════════════════════════════════
+(function () {                                    // aviso deixado por sairPorCadastro()
+  const m = sessionStorage.getItem('rd_msg');
+  if (m) { $('lerr').textContent = '❌ ' + m; sessionStorage.removeItem('rd_msg'); }
+})();
+autoLogin();                                      // sessão ativa? entra direto e atualiza o cadastro pelo banco
+
+</script>
+</body>
+</html>

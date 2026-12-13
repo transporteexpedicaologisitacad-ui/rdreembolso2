@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2c5c">
+<meta name="robots" content="noindex">
+<title>Portal de Reembolsos — Disdal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0a2c5c;--ink:#1b2437;--muted:#6b7488;--line:#e3e8f0;--amber:#f59e0b;--blue:#2563eb}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);
+  background:radial-gradient(900px 500px at 15% -10%,#1b4080 0,transparent 60%),linear-gradient(160deg,#0a1a30,#0a2c5c)}
+.card{width:100%;max-width:520px;background:#fff;border-radius:20px;padding:36px 28px 26px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.logo{width:68px;height:68px;border-radius:17px;background:var(--amber);color:var(--navy);display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 8px 20px rgba(245,158,11,.4)}
+.logo svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{text-align:center;font-size:24px;font-weight:800;color:var(--navy)}
+.sub{text-align:center;color:var(--muted);font-size:13px;margin:4px 0 26px}
+.opts{display:grid;gap:14px}
+.opt{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;border:1.5px solid var(--line);border-radius:14px;padding:18px 18px;background:#fff;transition:transform .15s,border-color .15s,box-shadow .15s}
+.opt:hover,.opt:focus-visible{transform:translateY(-2px);border-color:var(--blue);box-shadow:0 10px 24px rgba(37,99,235,.15);outline:none}
+.ico{flex:none;width:52px;height:52px;border-radius:13px;display:grid;place-items:center;color:#fff}
+.ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.adm .ico{background:var(--navy)}
+.mot .ico{background:var(--blue)}
+.txt b{display:block;font-size:18px;font-weight:800;color:var(--navy)}
+.txt small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.go{margin-left:auto;color:#9aa4b8;flex:none}
+.go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.foot{text-align:center;color:#9aa4b8;font-size:11.5px;margin-top:22px}
+@media(max-width:420px){.card{padding:28px 18px 20px}h1{font-size:21px}.txt b{font-size:16.5px}}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+  <h1>Portal de Reembolsos</h1>
+  <p class="sub">Disdal – escolha como deseja acessar</p>
+
+  <nav class="opts">
+    <a class="opt adm" href="adm.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+      <span class="txt"><b>Administrador</b><small>Acompanhar, aprovar e pagar reembolsos</small></span>
+      <span class="go"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+    </a>
+    <a class="opt mot" href="motorista.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></span>
+      <span class="txt"><b>Motorista</b><small>Solicitar reembolso e acompanhar suas despesas</small></span>
+      <span class="go"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+    </a>
+  </nav>
+
+  <p class="foot">Acesso com código e senha</p>
+</main>
+</body>
+</html>
