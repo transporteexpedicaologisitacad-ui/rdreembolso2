@@ -65,9 +65,12 @@ export function senhaAdmOk(senha) {
 }
 
 // ── Regra de senha atual: DIS + 4 últimos dígitos do código ──────────────
-export function senhaOk(cod, senha) {
+export function gerarSenha(cod) {
   const s = String(cod).trim();
-  const esperada = ('dis' + (s.length >= 4 ? s.slice(-4) : s.padStart(4, '0'))).toLowerCase();
+  return 'DIS' + (s.length >= 4 ? s.slice(-4) : s.padStart(4, '0'));
+}
+export function senhaOk(cod, senha) {
+  const esperada = gerarSenha(cod).toLowerCase();
   const a = Buffer.from(String(senha).trim().toLowerCase()), b = Buffer.from(esperada);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
