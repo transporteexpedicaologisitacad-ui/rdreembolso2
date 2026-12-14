@@ -317,6 +317,44 @@ tbody td { padding: 11px 13px; vertical-align: middle; }
 .main { min-width:0; }
 .table-box { overflow-x:auto; }
 
+/* recusar com motivo */
+.recusa { margin-top:14px; padding:14px; background:#fff5f5; border:1px solid #f5c2c7; border-radius:12px; }
+.recusa label { display:block; font-size:12px; font-weight:700; color:#721c24; margin-bottom:8px; }
+.recusa label span { font-weight:500; color:#9b4a52; }
+.recusa textarea { width:100%; min-height:78px; padding:10px 12px; border:1.5px solid #f1aeb5; border-radius:10px; font-family:inherit; font-size:14px; resize:vertical; outline:none; background:#fff; }
+.recusa textarea:focus { border-color:#dc3545; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.chip { border:1px solid #f1aeb5; background:#fff; color:#721c24; border-radius:20px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+.chip:hover { background:#f8d7da; }
+.motivo-box { background:#fff5f5; border-left:3px solid #dc3545; border-radius:8px; padding:10px 12px; font-size:14px; color:#721c24; white-space:pre-wrap; word-break:break-word; }
+/* menu lateral + motoristas */
+.sb-nav { display:grid; gap:6px; padding:0 2px; }
+.sb-nav button { display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:#c9cfe8; font-family:"Barlow",sans-serif; font-size:14px; font-weight:600; cursor:pointer; text-align:left; }
+.sb-nav button:hover { background:rgba(255,255,255,.1); }
+.sb-nav button.on { background:var(--stripe); color:#2d3561; border-color:transparent; }
+.badge.ATIVO { background:#d4edda; color:#155724; }
+.badge.INATIVO { background:#f8d7da; color:#721c24; }
+button.lnk-red { color:#b02a37; }
+.acoes { white-space:nowrap; display:flex; gap:12px; }
+.mgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.mgrid .full { grid-column:1/-1; }
+.mgrid .fg input, .mgrid .fg select { width:100%; }
+.mgrid input[readonly] { background:var(--light); color:var(--muted); }
+.mm-dica { margin-top:12px; font-size:12.5px; color:var(--muted); background:var(--light); border-radius:8px; padding:9px 12px; }
+.mm-erro { margin-top:10px; color:#b02a37; font-size:13px; font-weight:600; min-height:18px; }
+.acesso-box { background:#f1f8f3; border:1px solid #b7dfc3; border-radius:12px; padding:14px 16px; }
+.acesso-t { font-weight:800; color:#155724; margin-bottom:8px; font-size:15px; }
+.acesso-g { display:flex; gap:12px; padding:5px 0; font-size:14px; border-bottom:1px dashed #cfe8d6; }
+.acesso-g:last-child { border-bottom:none; }
+.acesso-g span { width:60px; color:var(--muted); flex:none; }
+.acesso-g b { word-break:break-all; }
+@media(max-width:600px){ .mgrid { grid-template-columns:1fr; } }
+/* excluir */
+.btn-del { background:#fff; border:1px solid #f1aeb5; color:#b02a37; }
+.btn-del:hover { background:#fff5f5; }
+.inp-conf { width:100%; padding:10px 12px; border:1.5px solid #f1aeb5; border-radius:10px; font-family:inherit; font-size:15px; font-weight:700; letter-spacing:2px; text-transform:uppercase; outline:none; background:#fff; margin-bottom:10px; }
+.inp-conf:focus { border-color:#dc3545; }
+.mact-btn:disabled { opacity:.45; cursor:not-allowed; }
 /* recibos + aplicar a todas */
 button.lnk { background:none; border:none; color:#2563eb; font-weight:700; font-size:13px; cursor:pointer; font-family:inherit; padding:0; }
 .mact-btn.rbtn { background:#e0e7ff; color:#3730a3; }
@@ -354,6 +392,14 @@ button.lnk { background:none; border:none; color:#2563eb; font-weight:700; font-
       <div class="sb-icon">&#x1F69B;</div>
       <h1>Painel RD</h1>
       <p>Disdal &ndash; Controle de Reembolsos</p>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Menu</div>
+      <nav class="sb-nav">
+        <button class="on" data-v="reemb" onclick="showView('reemb')">&#x1F4CB; Reembolsos</button>
+        <button data-v="mot" onclick="showView('mot')">&#x1F464; Motoristas</button>
+      </nav>
     </div>
 
     <div class="sidebar-section">
@@ -396,15 +442,17 @@ button.lnk { background:none; border:none; color:#2563eb; font-weight:700; font-
     <!-- TOPBAR -->
     <div class="topbar">
       <div class="topbar-left">
-        <h2>&#x1F4CB; Reembolsos dos Motoristas</h2>
+        <h2 id="topbar-title">&#x1F4CB; Reembolsos dos Motoristas</h2>
         <span class="last-update" id="last-upd"></span>
       </div>
       <div class="topbar-right">
-        <button class="btn-refresh" onclick="carregarDados()">&#x21BB; Atualizar</button>
-        <button class="btn-export" onclick="exportCSV()">&#x2B07; Exportar CSV</button>
+        <button class="btn-refresh" onclick="atualizarAtual()">&#x21BB; Atualizar</button>
+        <button class="btn-export" id="btn-exp" onclick="exportCSV()">&#x2B07; Exportar CSV</button>
+        <button class="btn-export" id="btn-novo-mot" style="display:none;" onclick="abrirMotorista()">&#xFF0B; Novo motorista</button>
       </div>
     </div>
 
+    <div id="v-reemb">
     <!-- KPI CARDS -->
     <div class="kpi-grid">
       <div class="kpi amber" data-icon="💰">
@@ -503,6 +551,76 @@ button.lnk { background:none; border:none; color:#2563eb; font-weight:700; font-
           </thead>
           <tbody id="tbody"></tbody>
         </table>
+      </div>
+    </div>
+    </div><!-- /v-reemb -->
+
+    <!-- ═════════ MOTORISTAS ═════════ -->
+    <div id="v-mot" style="display:none;">
+      <div class="filters">
+        <div class="fg"><label>Buscar</label><input type="text" id="fm-busca" placeholder="Nome, código ou CPF/CNPJ" oninput="filtrarMot()" style="min-width:240px;"></div>
+        <div class="fg"><label>Situação</label>
+          <select id="fm-sit" onchange="filtrarMot()"><option value="">Todas</option><option value="ATIVO">Ativos</option><option value="INATIVO">Bloqueados</option></select></div>
+        <div class="fg"><label>Tipo</label>
+          <select id="fm-tipo" onchange="filtrarMot()"><option value="">Todos</option><option value="PF">PF</option><option value="PJ">PJ</option></select></div>
+        <button class="btn-clr" onclick="document.getElementById('fm-busca').value='';document.getElementById('fm-sit').value='';document.getElementById('fm-tipo').value='';filtrarMot()">&#x2715; Limpar</button>
+      </div>
+      <div class="table-wrap">
+        <div class="results-info" id="mot-info"></div>
+        <div class="table-box">
+          <div id="mot-state" class="state-box"><div class="spin-ring"></div><p>Carregando motoristas...</p></div>
+          <table id="tblm" style="display:none;">
+            <thead><tr>
+              <th>Código</th><th>Nome</th><th>Tipo</th><th>CPF/CNPJ</th><th>Veículo</th><th>Telefone</th><th>Situação</th><th>Solic.</th><th>Ações</th>
+            </tr></thead>
+            <tbody id="tbodym"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CADASTRO DE MOTORISTA -->
+<div class="overlay" id="mmodal" onclick="if(event.target===this)fecharMotorista()">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-head">
+      <h3 id="mm-title">Novo motorista</h3>
+      <button class="modal-close" onclick="fecharMotorista()">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div id="mm-form">
+        <div class="mgrid">
+          <div class="fg"><label>Código de acesso *</label><input type="text" id="mm-cod" maxlength="20" autocomplete="off" placeholder="ex: 889300"></div>
+          <div class="fg"><label>Situação</label><select id="mm-sit"><option value="ATIVO">Ativo (pode entrar)</option><option value="INATIVO">Bloqueado</option></select></div>
+          <div class="fg full"><label>Nome completo *</label><input type="text" id="mm-nome" maxlength="120" autocomplete="off" placeholder="Nome do motorista ou da empresa"></div>
+          <div class="fg"><label>CPF / CNPJ *</label><input type="text" id="mm-doc" inputmode="numeric" autocomplete="off" placeholder="somente números" oninput="maskDoc(this)"></div>
+          <div class="fg"><label>Tipo (automático)</label><input type="text" id="mm-tipo" readonly placeholder="PF ou PJ"></div>
+          <div class="fg"><label>Veículo</label><input type="text" id="mm-veic" maxlength="40" placeholder="AGREGADO"></div>
+          <div class="fg"><label>Placa</label><input type="text" id="mm-placa" maxlength="10" placeholder="ABC-1D23"></div>
+          <div class="fg"><label>Telefone / WhatsApp</label><input type="text" id="mm-fone" maxlength="25" placeholder="(61) 98888-7777"></div>
+          <div class="fg"><label>Cód. fornecedor</label><input type="text" id="mm-forn" maxlength="20" placeholder="opcional"></div>
+        </div>
+        <div class="mm-dica" id="mm-dica">A senha do motorista será <b>DIS</b> + os <b>4 últimos dígitos</b> do código.</div>
+        <div class="mm-erro" id="mm-erro"></div>
+        <div class="mactions" style="margin-top:14px;">
+          <button class="mact-btn mact-apr" id="mm-salvar" onclick="salvarMotorista()">&#x1F4BE; Salvar motorista</button>
+          <button class="mact-btn" style="background:var(--light);color:var(--muted);" onclick="fecharMotorista()">Cancelar</button>
+        </div>
+      </div>
+      <div id="mm-ok" style="display:none;">
+        <div class="acesso-box">
+          <div class="acesso-t" id="mm-ok-t">&#x2705; Motorista salvo!</div>
+          <div class="acesso-g"><span>Link</span><b id="ac-link"></b></div>
+          <div class="acesso-g"><span>Código</span><b id="ac-cod"></b></div>
+          <div class="acesso-g"><span>Senha</span><b id="ac-senha"></b></div>
+        </div>
+        <div class="mactions" style="margin-top:12px;">
+          <button class="mact-btn rbtn" onclick="copiarAcesso()">&#x1F4CB; Copiar mensagem</button>
+          <a class="mact-btn mact-apr" id="ac-wa" target="_blank" rel="noopener" style="text-decoration:none;display:none;">&#x1F4AC; Enviar por WhatsApp</a>
+          <button class="mact-btn" style="background:var(--light);color:var(--muted);" onclick="abrirMotorista()">&#xFF0B; Cadastrar outro</button>
+          <button class="mact-btn" style="background:var(--light);color:var(--muted);" onclick="fecharMotorista()">Fechar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -715,7 +833,7 @@ function renderTabela() {
       '<td>' + esc(r.cliente || '—') + '</td>' +
       '<td class="td-val">' + fmtMoney(r.valor || 0) + '</td>' +
       '<td style="font-weight:600;">' + fmtMoney(r.total_formulario || 0) + '</td>' +
-      '<td><span class="badge ' + st + '">' + st + '</span></td>' +
+      '<td><span class="badge ' + st + '"' + (r.motivo_recusa ? ' title="Motivo: ' + esc(r.motivo_recusa) + '"' : '') + '>' + st + '</span></td>' +
       '<td>' + rec + '</td></tr>';
   }).join('');
   setEstado('table');
@@ -742,6 +860,7 @@ function abrirModal(idx) {
       '<td>' + esc(r.despesa || '—') + '</td><td>' + esc(r.nf || '—') + '</td><td>' + esc(r.carga || '—') + '</td><td>' + esc(r.cliente || '—') + '</td>' +
       '<td class="vl">' + fmtMoney(r.valor || 0) + '</td><td style="font-weight:700;">' + fmtMoney(r.total_formulario || 0) + '</td></tr></tbody></table></div>' +
     (obs ? '<div class="msec"><div class="msec-title">Observações</div><div class="mobs">' + esc(obs) + '</div></div>' : '') +
+    (r.status === 'Recusado' && r.motivo_recusa ? '<div class="msec"><div class="msec-title">Motivo da recusa</div><div class="motivo-box">' + esc(r.motivo_recusa) + '</div></div>' : '') +
     (temRecibos(r) ? '<div class="msec"><div class="msec-title">Recibos</div><button class="mact-btn rbtn" onclick="abrirGaleria(' + idx + ')">📎 Ver recibos (' + r.recibos.length + ')</button></div>'
                    : '<div class="msec"><div class="msec-title">Recibos</div><div class="td-muted" style="font-size:13px;">Nenhum recibo digital anexado.</div></div>') +
     '<div class="msec" style="border-top:1px solid var(--border);padding-top:16px;"><div class="msec-title">Atualizar Status</div>' +
@@ -749,24 +868,72 @@ function abrirModal(idx) {
       '<div class="mactions">' +
         '<button class="mact-btn mact-apr" onclick="setStatus(' + r.id + ',\'Aprovado\')">✅ Aprovar</button>' +
         '<button class="mact-btn mact-pag" onclick="setStatus(' + r.id + ',\'Pago\')">💳 Pago</button>' +
-        '<button class="mact-btn mact-rec" onclick="setStatus(' + r.id + ',\'Recusado\')">✕ Recusar</button>' +
+        '<button class="mact-btn mact-rec" onclick="abrirRecusa()">✕ Recusar</button>' +
         '<button class="mact-btn" style="background:var(--light);color:var(--muted);" onclick="setStatus(' + r.id + ',\'Pendente\')">⏳ Pendente</button>' +
+      '</div>' +
+      '<div class="recusa" id="m-recusa" style="display:none;">' +
+        '<label for="m-motivo">Motivo da recusa <span>(o motorista vai ler este texto)</span></label>' +
+        '<div class="chips">' +
+          ['Recibo ilegível','Valor divergente do recibo','Sem nota fiscal','Despesa não autorizada','Documento duplicado'].map(t => '<button type="button" class="chip" onclick="usarMotivo(this)">' + t + '</button>').join('') +
+        '</div>' +
+        '<textarea id="m-motivo" maxlength="300" placeholder="Ex.: Recibo ilegível. Envie uma nova foto."></textarea>' +
+        '<div class="mactions"><button class="mact-btn mact-rec" onclick="confirmarRecusa(' + r.id + ')">✕ Confirmar recusa</button>' +
+        '<button class="mact-btn" style="background:var(--light);color:var(--muted);" onclick="cancelarRecusa()">Cancelar</button></div>' +
+      '</div></div>' +
+    '<div class="msec" style="margin-top:4px;"><div class="msec-title">Excluir</div>' +
+      '<button class="mact-btn btn-del" onclick="abrirExcluir()">🗑 Excluir esta solicitação…</button>' +
+      '<div class="recusa" id="m-excluir" style="display:none;margin-top:10px;">' +
+        '<label>Vai apagar o protocolo <b>' + esc(r.protocolo) + '</b> de ' + esc(r.motorista) + ': <b>' + irmas + ' despesa(s)</b> e <b>' + (r.recibos || []).length + ' recibo(s)</b>. <span>Não dá para desfazer.</span></label>' +
+        '<label for="m-conf" style="margin-top:8px;">Digite <b>EXCLUIR</b> para confirmar</label>' +
+        '<input id="m-conf" class="inp-conf" autocomplete="off" oninput="checarExcluir()" placeholder="EXCLUIR">' +
+        '<div class="mactions"><button class="mact-btn mact-rec" id="m-excluir-ok" disabled onclick="confirmarExcluir(' + r.solicitacao_id + ')">🗑 Excluir definitivamente</button>' +
+        '<button class="mact-btn" style="background:var(--light);color:var(--muted);" onclick="cancelarExcluir()">Cancelar</button></div>' +
       '</div></div>';
   $('overlay').classList.add('open');
 }
 function fecharModal(e) { if (e.target === $('overlay')) fecharModalDireto(); }
 function fecharModalDireto() { $('overlay').classList.remove('open'); }
 
+// ── recusar com motivo ──
+function abrirRecusa() { $('m-recusa').style.display = 'block'; $('m-motivo').focus(); }
+function cancelarRecusa() { $('m-recusa').style.display = 'none'; $('m-motivo').value = ''; }
+function usarMotivo(btn) { $('m-motivo').value = btn.textContent; $('m-motivo').focus(); }
+function confirmarRecusa(id) {
+  const m = $('m-motivo').value.trim();
+  if (m.length < 3) { toast('Digite o motivo da recusa.', 'err'); $('m-motivo').focus(); return; }
+  setStatus(id, 'Recusado', m);
+}
+
+// ── excluir solicitação (confirmação digitada) ──
+function abrirExcluir() { $('m-excluir').style.display = 'block'; $('m-conf').focus(); }
+function cancelarExcluir() { $('m-excluir').style.display = 'none'; $('m-conf').value = ''; $('m-excluir-ok').disabled = true; }
+function checarExcluir() { $('m-excluir-ok').disabled = $('m-conf').value.trim().toUpperCase() !== 'EXCLUIR'; }
+async function confirmarExcluir(solicId) {
+  if ($('m-conf').value.trim().toUpperCase() !== 'EXCLUIR') return;
+  $('m-excluir-ok').disabled = true;
+  try {
+    const r = await api('excluir', { method: 'POST', body: { solicitacao_id: solicId } });
+    allData = allData.filter(x => x.solicitacao_id !== solicId);
+    fecharModalDireto(); filtrar(); atualizarSidebar();
+    if (!allData.length) setEstado('empty');
+    toast('Excluído: ' + r.protocolo + ' (' + r.itens + ' despesa(s), ' + r.recibos + ' recibo(s)).', 'ok');
+  } catch (e) {
+    if (e.status === 401) { sessaoExpirou(); return; }
+    $('m-excluir-ok').disabled = false;
+    toast(e.status ? e.message : 'Sem conexão. Nada foi excluído.', 'err');
+  }
+}
+
 // ══════════════════════════════════════════════════════════════
 // ATUALIZAR STATUS (grava no Neon)
 // ══════════════════════════════════════════════════════════════
-async function setStatus(id, status) {
+async function setStatus(id, status, motivo) {
   const alvo = allData.find(r => r.id === id); if (!alvo) return;
   const todos = !!($('m-todos') && $('m-todos').checked);
   toast('Atualizando status...', '');
   try {
-    await api('status', { method: 'POST', body: { id, status, todos } });
-    allData.forEach(r => { if (todos ? r.solicitacao_id === alvo.solicitacao_id : r.id === id) r.status = status; });
+    await api('status', { method: 'POST', body: { id, status, todos, motivo: motivo || '' } });
+    allData.forEach(r => { if (todos ? r.solicitacao_id === alvo.solicitacao_id : r.id === id) { r.status = status; r.motivo_recusa = status === 'Recusado' ? motivo : ''; } });
     filtrar(); atualizarSidebar(); fecharModalDireto();
     toast('Status atualizado: ' + status + (todos ? ' (todas as despesas do protocolo)' : '') + '!', 'ok');
   } catch (e) {
@@ -806,17 +973,164 @@ function fecharGaleria() {
 // ══════════════════════════════════════════════════════════════
 function exportCSV() {
   if (!filtrado.length) { toast('Nenhum dado para exportar.', 'err'); return; }
-  const cols = ['PROTOCOLO','MOTORISTA','CODIGO','TIPO','CPF_CNPJ','DATA_SOLICITACAO','DATA_ENVIO','DESPESA','NF','CARGA','CLIENTE','VALOR','TOTAL_FORMULARIO','OBSERVACOES','STATUS','QTD_RECIBOS'];
+  const cols = ['PROTOCOLO','MOTORISTA','CODIGO','TIPO','CPF_CNPJ','DATA_SOLICITACAO','DATA_ENVIO','DESPESA','NF','CARGA','CLIENTE','VALOR','TOTAL_FORMULARIO','OBSERVACOES','STATUS','MOTIVO_RECUSA','QTD_RECIBOS'];
   const rows = filtrado.map(r => [r.protocolo, r.motorista, r.codigo, r.tipo, r.cpf_cnpj,
     fmtDate(r.data_solicitacao), fmtDate(r.data_envio), r.despesa, r.nf, r.carga, r.cliente,
     (r.valor || 0).toFixed(2).replace('.', ','), (r.total_formulario || 0).toFixed(2).replace('.', ','),
-    r.observacoes, r.status, (r.recibos || []).length]);
+    r.observacoes, r.status, r.motivo_recusa, (r.recibos || []).length]);
   const csv = [cols, ...rows].map(r => r.map(c => '"' + (c == null ? '' : c).toString().replace(/"/g, '""') + '"').join(';')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'reembolsos-disdal-' + new Date().toISOString().split('T')[0] + '.csv';
   a.click(); URL.revokeObjectURL(a.href);
   toast('CSV exportado! ' + filtrado.length + ' registros.', 'ok');
+}
+
+// ══════════════════════════════════════════════════════════════
+// NAVEGAÇÃO: Reembolsos | Motoristas
+// ══════════════════════════════════════════════════════════════
+let view = 'reemb', listaMot = [], motCarregado = false, motEditId = null, acessoAtual = null;
+
+function showView(v) {
+  view = v;
+  $('v-reemb').style.display = v === 'reemb' ? 'block' : 'none';
+  $('v-mot').style.display   = v === 'mot' ? 'block' : 'none';
+  document.querySelectorAll('.sb-nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('topbar-title').textContent = v === 'reemb' ? '📋 Reembolsos dos Motoristas' : '👤 Cadastro de Motoristas';
+  $('btn-exp').style.display      = v === 'reemb' ? '' : 'none';
+  $('btn-novo-mot').style.display = v === 'mot' ? '' : 'none';
+  if (v === 'mot' && !motCarregado) carregarMotoristas();
+}
+function atualizarAtual() { if (view === 'mot') carregarMotoristas(); else carregarDados(); }
+
+// ══════════════════════════════════════════════════════════════
+// MOTORISTAS (cadastro no Neon)
+// ══════════════════════════════════════════════════════════════
+async function carregarMotoristas() {
+  $('mot-state').style.display = 'block'; $('tblm').style.display = 'none';
+  $('mot-state').innerHTML = '<div class="spin-ring"></div><p>Carregando motoristas...</p>';
+  try {
+    const j = await api('motoristas');
+    listaMot = j.motoristas || []; motCarregado = true;
+    filtrarMot();
+  } catch (e) {
+    if (e.status === 401) { sessaoExpirou(); return; }
+    $('mot-state').innerHTML = '<div class="ico">❌</div><p>Erro ao carregar: ' + esc(e.status ? e.message : 'Sem conexão com o servidor.') + '</p>';
+  }
+}
+
+function filtrarMot() {
+  const q = $('fm-busca').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const sit = $('fm-sit').value, tipo = $('fm-tipo').value;
+  const f = listaMot.filter(m =>
+    (!sit  || m.situacao === sit) && (!tipo || m.tipo === tipo) &&
+    (!q || m.nome.toLowerCase().includes(q) || m.codigo.toLowerCase().includes(q) || (qd && m.cpf_cnpj.replace(/\D/g, '').includes(qd))));
+  const ativos = listaMot.filter(m => m.situacao === 'ATIVO').length;
+  $('mot-info').textContent = f.length + ' de ' + listaMot.length + ' motoristas · ' + ativos + ' ativos · ' + (listaMot.length - ativos) + ' bloqueados';
+  if (!f.length) {
+    $('mot-state').style.display = 'block'; $('tblm').style.display = 'none';
+    $('mot-state').innerHTML = '<div class="ico">🔎</div><p>' + (listaMot.length ? 'Nenhum motorista para esse filtro.' : 'Nenhum motorista cadastrado. Clique em “＋ Novo motorista”.') + '</p>';
+    return;
+  }
+  $('mot-state').style.display = 'none'; $('tblm').style.display = 'table';
+  $('tbodym').innerHTML = f.map(m =>
+    '<tr onclick="abrirMotorista(' + m.id + ')">' +
+    '<td class="td-proto">' + esc(m.codigo) + '</td>' +
+    '<td class="td-name">' + esc(m.nome) + '</td>' +
+    '<td class="td-muted">' + esc(m.tipo || '—') + '</td>' +
+    '<td class="td-muted">' + esc(m.cpf_cnpj || '—') + '</td>' +
+    '<td class="td-muted">' + esc(m.veiculo || '—') + (m.placa ? ' · ' + esc(m.placa) : '') + '</td>' +
+    '<td class="td-muted">' + esc(m.fone || '—') + '</td>' +
+    '<td><span class="badge ' + esc(m.situacao) + '">' + (m.situacao === 'ATIVO' ? 'Ativo' : 'Bloqueado') + '</span></td>' +
+    '<td class="td-muted">' + m.solicitacoes + '</td>' +
+    '<td class="acoes"><button class="lnk" onclick="event.stopPropagation();abrirMotorista(' + m.id + ')">Editar</button>' +
+    '<button class="lnk lnk-red" onclick="event.stopPropagation();alternarSituacao(' + m.id + ')">' + (m.situacao === 'ATIVO' ? 'Bloquear' : 'Liberar') + '</button></td></tr>').join('');
+}
+
+function maskDoc(el) {
+  const d = el.value.replace(/\D/g, '').slice(0, 14);
+  el.value = d.length <= 11
+    ? d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2')
+    : d.replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+  $('mm-tipo').value = d.length === 11 ? 'PF' : d.length === 14 ? 'PJ' : '';
+}
+
+function abrirMotorista(id) {
+  const m = id ? listaMot.find(x => x.id === id) : null;
+  motEditId = m ? m.id : null;
+  $('mm-form').style.display = 'block'; $('mm-ok').style.display = 'none'; $('mm-erro').textContent = '';
+  $('mm-title').textContent = m ? 'Editar motorista' : 'Novo motorista';
+  $('mm-cod').value   = m ? m.codigo : '';   $('mm-cod').readOnly = !!m;
+  $('mm-nome').value  = m ? m.nome : '';
+  $('mm-doc').value   = m ? m.cpf_cnpj : ''; if (m) maskDoc($('mm-doc')); else $('mm-tipo').value = '';
+  $('mm-veic').value  = m ? m.veiculo : 'AGREGADO';
+  $('mm-placa').value = m ? m.placa : '';
+  $('mm-fone').value  = m ? m.fone : '';
+  $('mm-forn').value  = m ? m.codfornec : '';
+  $('mm-sit').value   = m ? m.situacao : 'ATIVO';
+  $('mm-dica').innerHTML = m ? 'Senha de acesso deste motorista: <b>' + esc(m.senha) + '</b> · o código de acesso não pode ser alterado.'
+                             : 'A senha do motorista será <b>DIS</b> + os <b>4 últimos dígitos</b> do código.';
+  $('mm-salvar').disabled = false;
+  $('mmodal').classList.add('open');
+  (m ? $('mm-nome') : $('mm-cod')).focus();
+}
+function fecharMotorista() { $('mmodal').classList.remove('open'); }
+
+async function salvarMotorista() {
+  const body = {
+    id: motEditId, codigo: $('mm-cod').value.trim(), nome: $('mm-nome').value, cpf_cnpj: $('mm-doc').value,
+    veiculo: $('mm-veic').value, placa: $('mm-placa').value, fone: $('mm-fone').value,
+    codfornec: $('mm-forn').value, situacao: $('mm-sit').value
+  };
+  const erro = $('mm-erro'); erro.textContent = '';
+  if (!motEditId && !body.codigo) { erro.textContent = 'Informe o código de acesso.'; return; }
+  if (body.nome.trim().length < 3) { erro.textContent = 'Informe o nome completo.'; return; }
+  $('mm-salvar').disabled = true;
+  try {
+    const r = await api('motorista_salvar', { method: 'POST', body });
+    await carregarMotoristas();
+    mostrarAcesso(r.motorista, r.criado);
+  } catch (e) {
+    if (e.status === 401) { sessaoExpirou(); return; }
+    erro.textContent = e.status ? e.message : 'Sem conexão com o servidor. Nada foi salvo.';
+    $('mm-salvar').disabled = false;
+  }
+}
+
+function mostrarAcesso(m, criado) {
+  acessoAtual = { nome: m.nome, codigo: m.codigo, senha: m.senha, fone: m.fone, link: location.origin + '/motorista.html' };
+  $('mm-form').style.display = 'none'; $('mm-ok').style.display = 'block';
+  $('mm-title').textContent = criado ? 'Motorista cadastrado' : 'Motorista atualizado';
+  $('mm-ok-t').textContent = (criado ? '✅ ' : '✅ ') + m.nome + (m.situacao === 'INATIVO' ? ' (bloqueado)' : '');
+  $('ac-link').textContent = acessoAtual.link; $('ac-cod').textContent = m.codigo; $('ac-senha').textContent = m.senha;
+  const dig = (m.fone || '').replace(/\D/g, '');
+  const wa = $('ac-wa');
+  if (dig.length >= 10 && dig.length <= 13) { wa.href = 'https://wa.me/' + (dig.length <= 11 ? '55' + dig : dig) + '?text=' + encodeURIComponent(msgAcesso()); wa.style.display = ''; }
+  else wa.style.display = 'none';
+}
+function msgAcesso() {
+  const a = acessoAtual;
+  return 'Olá, ' + a.nome + '! Seu acesso ao Portal de Reembolsos Disdal:\n🔗 ' + a.link + '\nCódigo: ' + a.codigo + '\nSenha: ' + a.senha;
+}
+async function copiarAcesso() {
+  const t = msgAcesso();
+  try { await navigator.clipboard.writeText(t); }
+  catch (_) { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); }
+  toast('Mensagem copiada! Cole no WhatsApp ou e-mail.', 'ok');
+}
+
+async function alternarSituacao(id) {
+  const m = listaMot.find(x => x.id === id); if (!m) return;
+  const nova = m.situacao === 'ATIVO' ? 'INATIVO' : 'ATIVO';
+  if (!confirm((nova === 'INATIVO' ? 'Bloquear o acesso de ' : 'Liberar o acesso de ') + m.nome + '?')) return;
+  try {
+    await api('motorista_situacao', { method: 'POST', body: { id, situacao: nova } });
+    m.situacao = nova; filtrarMot();
+    toast(m.nome + (nova === 'INATIVO' ? ' bloqueado.' : ' liberado.'), 'ok');
+  } catch (e) {
+    if (e.status === 401) { sessaoExpirou(); return; }
+    toast(e.status ? e.message : 'Sem conexão. Nada foi alterado.', 'err');
+  }
 }
 
 // ══════════════════════════════════════════════════════════════
