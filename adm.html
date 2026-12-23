@@ -367,6 +367,104 @@ button.lnk { background:none; border:none; color:#2563eb; font-weight:700; font-
 .lback{display:block;text-align:center;margin-top:16px;font-size:12.5px;font-weight:600;color:#8a8fb5;text-decoration:none}
 .lback:hover{color:#2d3561}
 </style>
+<style>
+/* TEMA WMS */
+/* ===== TEMA WMS (escuro) — carregar DEPOIS do <style> do adm.html ===== */
+:root{
+  --ink:#e8ebf7; --road:#1c2548; --stripe:#f5a623; --muted:#8e97c0;
+  --border:#2a3560; --light:#1c2548; --card:#151c3b;
+  --danger:#ff5d6c; --success:#2fd18b; --cy:#38d1ff; --bg0:#0d1229; --bg1:#0f1531;
+}
+body{background:var(--bg0);color:var(--ink)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a3560;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+
+/* login */
+.login-screen{background:radial-gradient(circle at 30% 20%,#1c2548,#0d1229 70%)}
+.login-box{border:1px solid var(--border)}
+.login-box h2{color:var(--ink)}
+.login-btn{background:var(--stripe);color:#1a1f3d}
+.lback:hover{color:var(--cy)}
+
+/* sidebar / topbar */
+.sidebar{background:var(--bg1);border-right:1px solid var(--border)}
+.stat-card{background:#1c2548}
+.topbar{background:rgba(21,28,59,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);box-shadow:none}
+.topbar-left h2{color:var(--ink)}
+.btn-refresh{color:var(--ink);background:var(--light)}
+.btn-refresh:hover{border-color:var(--cy);color:var(--cy)}
+.btn-export{background:var(--stripe);color:#1a1f3d}
+.last-update::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success);margin-right:6px}
+
+/* KPIs */
+.kpi{border:1px solid var(--border);border-top:3px solid transparent;box-shadow:none}
+.kpi.amber{border-top-color:var(--stripe)}.kpi.blue{border-top-color:#3b82f6}.kpi.green{border-top-color:var(--success)}.kpi.red{border-top-color:var(--danger)}.kpi.purple{border-top-color:#a18bff}
+.kpi.amber .kpi-value{color:#f5a623}.kpi.blue .kpi-value{color:#60a5fa}.kpi.green .kpi-value{color:#2fd18b}.kpi.red .kpi-value{color:#ff7b88}.kpi.purple .kpi-value{color:#b9a8ff}
+.kpi::after{opacity:.14}
+.kpi.red{cursor:pointer}.kpi.red:hover{background:#1c2548}
+
+/* gráficos */
+.viz{display:grid;grid-template-columns:2fr 1fr;gap:12px;padding:14px 28px 0}
+.vbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0}
+.vbox h4{font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.5px;margin-bottom:10px;color:var(--ink)}
+.vbar{display:grid;grid-template-columns:96px 1fr 96px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.vbar .t{height:10px;background:var(--light);border-radius:6px;overflow:hidden}
+.vbar .t i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--cy),var(--stripe));transition:width .4s}
+.vbar em{font-style:normal;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.vdonut{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.vdonut svg{width:104px;height:104px;transform:rotate(-90deg)}
+.vlg div{margin:4px 0;font-size:13px}.vlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.vempty{color:var(--muted);font-size:13px}
+
+/* chips de status */
+.qchips{display:flex;gap:8px;flex-wrap:wrap;padding:16px 28px 0}
+.qc{border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:20px;padding:6px 14px;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.4px;cursor:pointer}
+.qc b{margin-left:6px;color:var(--ink)}
+.qc.on{background:var(--cy);border-color:var(--cy);color:#06202b}.qc.on b{color:#06202b}
+
+/* filtros */
+.fg input,.fg select{background:var(--card);color:var(--ink);border-color:var(--border);color-scheme:dark}
+.fg input:focus,.fg select:focus{border-color:var(--stripe);outline:none}
+
+/* tabela */
+.table-box{background:var(--card);border:1px solid var(--border);box-shadow:none;overflow:auto;max-height:64vh}
+thead th{position:sticky;top:0;z-index:2;background:#1c2548;color:var(--muted);border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:hover{background:rgba(56,209,255,.08)}
+.td-proto{color:var(--cy)}
+.td-val{color:var(--stripe)}
+.badge.Pendente{background:rgba(245,166,35,.16);color:#f5a623}
+.badge.Aprovado,.badge.ATIVO{background:rgba(47,209,139,.16);color:#2fd18b}
+.badge.Pago{background:rgba(56,209,255,.16);color:#38d1ff}
+.badge.Recusado,.badge.INATIVO{background:rgba(255,93,108,.16);color:#ff7b88}
+button.lnk{color:var(--cy)}button.lnk-red{color:#ff7b88}
+
+/* modais */
+.overlay{background:rgba(5,8,22,.75);backdrop-filter:blur(3px)}
+.modal{border:1px solid var(--border)}
+.modal-head{background:#1c2548;border-bottom:1px solid var(--border)}
+.mtable thead tr{background:var(--light)}
+.mact-apr{background:rgba(47,209,139,.16);color:#2fd18b}
+.mact-pag{background:rgba(56,209,255,.16);color:#38d1ff}
+.mact-rec{background:rgba(255,93,108,.16);color:#ff7b88}
+.mact-btn.rbtn{background:rgba(161,139,255,.18);color:#c4b5fd}
+.mtotal-row{background:#1c2548}
+.recusa{background:rgba(255,93,108,.08);border-color:rgba(255,93,108,.35)}
+.recusa label,.recusa label span{color:#ff9aa4}
+.recusa textarea,.inp-conf{background:var(--bg0);color:var(--ink);border-color:rgba(255,93,108,.4)}
+.chip{background:var(--card);color:#ff9aa4;border-color:rgba(255,93,108,.4)}.chip:hover{background:rgba(255,93,108,.15)}
+.motivo-box{background:rgba(255,93,108,.1);color:#ff9aa4}
+.btn-del{background:transparent;border-color:rgba(255,93,108,.4);color:#ff7b88}
+.acesso-box{background:rgba(47,209,139,.08);border-color:rgba(47,209,139,.35)}
+.acesso-t{color:#2fd18b}.acesso-g{border-color:var(--border)}
+.mgrid input[readonly]{background:var(--bg0)}
+.mobs,.mm-dica{background:var(--light)}
+.galitem{background:var(--bg0)}
+.toast{background:#0a0f26;border:1px solid var(--border)}
+
+@media(max-width:900px){.viz{grid-template-columns:1fr;padding:14px 16px 0}.qchips{padding:14px 16px 0}}
+@media(prefers-reduced-motion:reduce){.vbar .t i{transition:none}}
+
+</style>
 </head>
 <body>
 
@@ -1312,6 +1410,82 @@ function toast(m, t) {
   if (m) { $('lerr').textContent = '❌ ' + m; sessionStorage.removeItem('rd_adm_msg'); }
 })();
 if (token) entrar();
+</script>
+<script>
+/* EXTRAS WMS */
+/* ===== EXTRAS WMS — carregar DEPOIS do <script> principal do adm.html ===== */
+(function () {
+  var host = document.querySelector('#v-reemb .filters');
+  if (!host) return;
+
+  var viz = document.createElement('div');
+  viz.className = 'viz';
+  viz.innerHTML =
+    '<div class="vbox"><h4>Valor por tipo de despesa</h4><div id="viz-bars"></div></div>' +
+    '<div class="vbox"><h4>Status das despesas</h4><div class="vdonut"><svg viewBox="0 0 42 42" id="viz-dn"></svg><div class="vlg" id="viz-lg"></div></div></div>';
+  host.parentNode.insertBefore(viz, host);
+
+  var chips = document.createElement('div');
+  chips.className = 'qchips';
+  chips.id = 'qchips';
+  host.parentNode.insertBefore(chips, host);
+
+  var COR = { Pendente: '#f5a623', Aprovado: '#2fd18b', Pago: '#38d1ff', Recusado: '#ff5d6c' };
+  var STATUS = ['Pendente', 'Aprovado', 'Pago', 'Recusado'];
+
+  window.setQuick = function (s) {
+    document.getElementById('f-status').value = s;
+    filtrar();
+  };
+
+  window.renderViz = function () {
+    // barras por tipo de despesa (acompanha os filtros)
+    var g = {};
+    filtrado.forEach(function (r) { var k = r.despesa || '—'; g[k] = (g[k] || 0) + (r.valor || 0); });
+    var itens = Object.keys(g).map(function (k) { return [k, g[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var mx = Math.max.apply(null, [1].concat(itens.map(function (i) { return i[1]; })));
+    document.getElementById('viz-bars').innerHTML = itens.length
+      ? itens.map(function (i) {
+          return '<div class="vbar"><span>' + esc(i[0]) + '</span><div class="t"><i style="width:' + (i[1] / mx * 100) + '%"></i></div><em>' + fmtMoney(i[1]) + '</em></div>';
+        }).join('')
+      : '<div class="vempty">Sem dados para os filtros atuais.</div>';
+
+    // rosca por status
+    var c = {};
+    filtrado.forEach(function (r) { var s = r.status || 'Pendente'; c[s] = (c[s] || 0) + 1; });
+    var tot = filtrado.length, off = 0;
+    var svg = '<circle cx="21" cy="21" r="15.9" fill="none" stroke="#1c2548" stroke-width="6"/>';
+    STATUS.forEach(function (s) {
+      if (!c[s] || !tot) return;
+      var p = c[s] / tot * 100;
+      svg += '<circle cx="21" cy="21" r="15.9" fill="none" stroke="' + COR[s] + '" stroke-width="6" stroke-dasharray="' + p + ' ' + (100 - p) + '" stroke-dashoffset="' + (-off) + '"/>';
+      off += p;
+    });
+    document.getElementById('viz-dn').innerHTML = svg;
+    document.getElementById('viz-lg').innerHTML = tot
+      ? STATUS.filter(function (s) { return c[s]; }).map(function (s) {
+          return '<div><i style="background:' + COR[s] + '"></i>' + s + ' · ' + c[s] + ' (' + Math.round(c[s] / tot * 100) + '%)</div>';
+        }).join('')
+      : '<div class="vempty">Sem dados</div>';
+
+    // chips de status (contagem geral)
+    var atual = document.getElementById('f-status').value;
+    var cnt = { '': allData.length };
+    allData.forEach(function (r) { var s = r.status || 'Pendente'; cnt[s] = (cnt[s] || 0) + 1; });
+    chips.innerHTML = [''].concat(STATUS).map(function (s) {
+      return '<button class="qc' + (atual === s ? ' on' : '') + '" onclick="setQuick(\'' + s + '\')">' + (s || 'Todos') + '<b>' + (cnt[s] || 0) + '</b></button>';
+    }).join('');
+  };
+
+  // pendura os gráficos no recálculo dos KPIs (roda a cada filtro / atualização / mudança de status)
+  var kpiOriginal = window.atualizarKPIs;
+  window.atualizarKPIs = function () { kpiOriginal(); renderViz(); };
+
+  // card "Pendentes" vira atalho de filtro
+  var kp = document.getElementById('kpi-pend');
+  if (kp && kp.closest('.kpi')) kp.closest('.kpi').onclick = function () { setQuick('Pendente'); };
+})();
+
 </script>
 </body>
 </html>
